@@ -1814,8 +1814,6 @@
       try {
         const { mimeType, base64 } = await fileToResizedBase64(file);
         const apiKey = state.customApiKey || "";
-        const modelName = state.customApiKey ? "gemini-2.5-flash" : "gemini-3-flash-preview";
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const prompt = `この画像に写っている学習用の英単語（または熟語）と、その自然な日本語訳・短い例文を抽出してJSON配列のみで返してください。
 出力形式:
 [
@@ -1825,28 +1823,56 @@
 - マークダウン記法(\`\`\`)は不要で、純粋なJSON配列のみ出力すること。
 - 単語が見つからない場合は [] を返すこと。`;
 
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: mimeType, data: base64 } }
-              ]
-            }],
-            generationConfig: {
-              temperature: 0.2,
-              responseMimeType: 'application/json'
-            }
-          })
-        });
+        // カスタムAPIキー利用時は利用可能なGeminiモデルを順に試行し、Canvasプレビュー時は gemini-3-flash-preview を使用
+        const candidateModels = state.customApiKey
+          ? ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-3-flash-preview"]
+          : ["gemini-3-flash-preview"];
 
-        if (!res.ok) {
+        let res = null;
+        let lastErrorDetail = "";
+
+        for (const modelName of candidateModels) {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const attempt = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType: mimeType, data: base64 } }
+                ]
+              }],
+              generationConfig: {
+                temperature: 0.2,
+                responseMimeType: 'application/json'
+              }
+            })
+          });
+
+          if (attempt.ok) {
+            res = attempt;
+            break;
+          }
+
+          let apiMsg = "";
+          try {
+            const errJson = await attempt.json();
+            apiMsg = errJson?.error?.message || "";
+          } catch (e) {}
+          lastErrorDetail = apiMsg ? `(${attempt.status}: ${apiMsg})` : `(${attempt.status})`;
+
+          // 404（モデル非対応）や429（レート制限）の場合は次の候補モデルを試す
+          if (attempt.status !== 404 && attempt.status !== 429 && attempt.status !== 400) {
+            break;
+          }
+        }
+
+        if (!res || !res.ok) {
           throw new Error(
             state.customApiKey
-              ? `APIエラー (${res.status})：設定したAPIキーを確認してください`
-              : `APIエラー (${res.status})：GitHub Pages等で使う場合は設定からAPIキーを登録してください`
+              ? `APIエラー ${lastErrorDetail}`
+              : `APIエラー ${lastErrorDetail}：GitHub Pages等で使う場合は設定からAPIキーを登録してください`
           );
         }
 
