@@ -236,6 +236,18 @@
       transform: scale(0.88);
     }
 
+    /* リキッドグラス風フローティングフッター */
+    .liquid-glass-pill {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 10px 28px -6px rgba(15, 23, 42, 0.14),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -1px 2px rgba(15, 23, 42, 0.05);
+    }
+
     /* フラッシュカード3Dフリップ */
     .flashcard-perspective {
       perspective: 1000px;
@@ -839,89 +851,69 @@
       </div>
     </section>
 
-    <!-- 8. 湾曲ボトムナビゲーションフッター -->
+    <!-- 8. フローティング・リキッドグラス風ボトムフッター -->
     <footer
       id="bottom-footer"
-      class="absolute bottom-0 left-0 right-0 z-30 pointer-events-none transition-all duration-300"
-      style="padding-bottom: var(--safe-bottom);"
+      class="absolute bottom-0 left-0 right-0 z-30 pointer-events-none transition-all duration-300 px-5 pb-4"
+      style="padding-bottom: calc(1rem + var(--safe-bottom));"
     >
-      <div class="relative w-full max-w-[420px] mx-auto h-[86px] flex items-end justify-center">
-        <!-- 湾曲したホワイト背景（SVGアーチ） -->
-        <svg
-          class="absolute inset-x-0 bottom-0 w-full h-[76px] drop-shadow-[0_-8px_24px_rgba(15,23,42,0.07)] pointer-events-auto"
-          viewBox="0 0 420 76"
-          preserveAspectRatio="none"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
+      <div class="w-full max-w-[420px] mx-auto flex items-center justify-between gap-3">
+        <!-- 左側：4つのナビゲーションアイコンを収めたすりガラスピルバー -->
+        <nav
+          aria-label="メインナビゲーション"
+          class="liquid-glass-pill pointer-events-auto h-[58px] px-2.5 rounded-full flex items-center justify-around flex-1 max-w-[268px]"
         >
-          <path
-            d="M0 24C120 -6 300 -6 420 24V76H0V24Z"
-            fill="#FFFFFF"
-          />
-        </svg>
+          <button
+            type="button"
+            data-nav="setup"
+            aria-label="クイズ"
+            class="footer-nav-btn is-active relative flex items-center justify-center w-12 h-11 rounded-full text-slate-950 transition-colors"
+          >
+            <i data-lucide="help-circle" class="w-[22px] h-[22px]"></i>
+            <span class="nav-dot absolute bottom-1 w-1.5 h-1.5 rounded-full bg-mint-500"></span>
+          </button>
 
-        <!-- 中央のフローティング「＋」ボタン（ミントグリーン背景 × 白アイコン） -->
+          <button
+            type="button"
+            data-nav="books"
+            aria-label="単語帳"
+            class="footer-nav-btn relative flex items-center justify-center w-12 h-11 rounded-full text-slate-400 hover:text-slate-700 transition-colors"
+          >
+            <i data-lucide="book-open" class="w-[22px] h-[22px]"></i>
+            <span class="nav-dot absolute bottom-1 w-1.5 h-1.5 rounded-full bg-mint-500"></span>
+          </button>
+
+          <button
+            type="button"
+            data-nav="history"
+            aria-label="履歴"
+            class="footer-nav-btn relative flex items-center justify-center w-12 h-11 rounded-full text-slate-400 hover:text-slate-700 transition-colors"
+          >
+            <i data-lucide="history" class="w-[22px] h-[22px]"></i>
+            <span class="nav-dot absolute bottom-1 w-1.5 h-1.5 rounded-full bg-mint-500"></span>
+          </button>
+
+          <button
+            type="button"
+            data-nav="settings"
+            aria-label="設定"
+            class="footer-nav-btn relative flex items-center justify-center w-12 h-11 rounded-full text-slate-400 hover:text-slate-700 transition-colors"
+          >
+            <i data-lucide="settings" class="w-[22px] h-[22px]"></i>
+            <span class="nav-dot absolute bottom-1 w-1.5 h-1.5 rounded-full bg-mint-500"></span>
+          </button>
+        </nav>
+
+        <!-- 右側：独立した円形フローティング「＋」ボタン -->
         <button
           id="btn-fab-add-photo"
           type="button"
           aria-label="写真から英単語を追加"
           title="写真から英単語を追加"
-          class="group pointer-events-auto relative -top-6 z-20 w-[60px] h-[60px] rounded-full bg-mint-500 hover:bg-mint-600 text-white shadow-mint-glow hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center"
+          class="group pointer-events-auto w-[58px] h-[58px] rounded-full bg-mint-500 hover:bg-mint-600 text-white shadow-mint-glow border border-white/60 hover:scale-105 active:scale-90 transition-all duration-200 flex items-center justify-center shrink-0"
         >
-          <i data-lucide="plus" class="w-7 h-7 stroke-[2.75] transition-transform duration-300 group-hover:rotate-90"></i>
+          <i data-lucide="plus" class="w-6 h-6 stroke-[2.75] transition-transform duration-300 group-hover:rotate-90"></i>
         </button>
-
-        <!-- フッターナビゲーション項目（クイズ / 単語帳 / 履歴 / 設定） -->
-        <nav class="pointer-events-auto absolute inset-x-0 bottom-0 h-[66px] px-4 flex items-center justify-between z-10">
-          <!-- 左側：クイズ & 単語帳 -->
-          <div class="flex items-center gap-3 sm:gap-5">
-            <button
-              type="button"
-              data-nav="setup"
-              aria-label="クイズ"
-              class="footer-nav-btn is-active relative flex items-center justify-center w-14 h-12 text-slate-950 transition-colors"
-            >
-              <i data-lucide="help-circle" class="w-6 h-6"></i>
-              <span class="nav-dot absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-mint-500"></span>
-            </button>
-
-            <button
-              type="button"
-              data-nav="books"
-              aria-label="単語帳"
-              class="footer-nav-btn relative flex items-center justify-center w-14 h-12 text-slate-400 hover:text-slate-700 transition-colors"
-            >
-              <i data-lucide="book-open" class="w-6 h-6"></i>
-              <span class="nav-dot absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-mint-500"></span>
-            </button>
-          </div>
-
-          <!-- 中央FAB用スペーサー -->
-          <div class="w-16 shrink-0"></div>
-
-          <!-- 右側：履歴 & 設定 -->
-          <div class="flex items-center gap-3 sm:gap-5">
-            <button
-              type="button"
-              data-nav="history"
-              aria-label="履歴"
-              class="footer-nav-btn relative flex items-center justify-center w-14 h-12 text-slate-400 hover:text-slate-700 transition-colors"
-            >
-              <i data-lucide="history" class="w-6 h-6"></i>
-              <span class="nav-dot absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-mint-500"></span>
-            </button>
-
-            <button
-              type="button"
-              data-nav="settings"
-              aria-label="設定"
-              class="footer-nav-btn relative flex items-center justify-center w-14 h-12 text-slate-400 hover:text-slate-700 transition-colors"
-            >
-              <i data-lucide="settings" class="w-6 h-6"></i>
-              <span class="nav-dot absolute bottom-0.5 w-1.5 h-1.5 rounded-full bg-mint-500"></span>
-            </button>
-          </div>
-        </nav>
       </div>
     </footer>
 
