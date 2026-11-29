@@ -1813,7 +1813,12 @@
 
       try {
         const { mimeType, base64 } = await fileToResizedBase64(file);
-        const apiKey = state.customApiKey || "";
+        const apiKey = (state.customApiKey || "").trim();
+
+        if (apiKey && !apiKey.startsWith('AIza')) {
+          throw new Error('Google AI Studio の APIキー（AIzaSy... で始まるキー）を入力してください。');
+        }
+
         const prompt = `この画像に写っている学習用の英単語（または熟語）と、その自然な日本語訳・短い例文を抽出してJSON配列のみで返してください。
 出力形式:
 [
@@ -1823,10 +1828,25 @@
 - マークダウン記法(\`\`\`)は不要で、純粋なJSON配列のみ出力すること。
 - 単語が見つからない場合は [] を返すこと。`;
 
-        // カスタムAPIキー利用時は利用可能なGeminiモデルを順に試行し、Canvasプレビュー時は gemini-3-flash-preview を使用
-        const candidateModels = state.customApiKey
-          ? ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-3-flash-preview"]
-          : ["gemini-3-flash-preview"];
+        // カスタムAPIキー利用時はそのキーで利用可能なモデル一覧を自動取得して使用
+        let candidateModels = ["gemini-3-flash-preview"];
+        if (apiKey) {
+          candidateModels = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"];
+          try {
+            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+            if (listRes.ok) {
+              const listData = await listRes.json();
+              const available = (listData.models || [])
+                .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                .map(m => m.name.replace(/^models\//, ''))
+                .filter(name => name.includes('gemini') && !name.includes('embedding') && !name.includes('imagen'));
+              if (available.length > 0) {
+                const flashModels = available.filter(n => n.includes('flash'));
+                candidateModels = [...new Set([...flashModels, ...available])];
+              }
+            }
+          } catch (e) {}
+        }
 
         let res = null;
         let lastErrorDetail = "";
@@ -1862,7 +1882,6 @@
           } catch (e) {}
           lastErrorDetail = apiMsg ? `(${attempt.status}: ${apiMsg})` : `(${attempt.status})`;
 
-          // 404（モデル非対応）や429（レート制限）の場合は次の候補モデルを試す
           if (attempt.status !== 404 && attempt.status !== 429 && attempt.status !== 400) {
             break;
           }
