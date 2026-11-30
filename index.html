@@ -64,7 +64,6 @@
     html, body {
       -webkit-tap-highlight-color: transparent;
     }
-    /* スライダーのカスタムスタイル */
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
@@ -252,12 +251,12 @@
     <section id="view-setup" class="flex-1 min-h-0 flex flex-col p-6 sm:p-7 pb-[calc(7.5rem+var(--safe-bottom))] overflow-y-auto">
       <div class="space-y-4 pt-1">
         <!-- トップ切り替えタブ -->
-        <div id="quiz-tab-track" class="sliding-pill-track grid grid-cols-2 gap-1.5 bg-white p-1.5 rounded-2xl shadow-[0_2px_10px_rgba(15,23,42,0.03)]">
-          <div id="quiz-tab-pill" class="sliding-pill-bg bg-slate-950 shadow-blue-glow"></div>
+        <div id="quiz-tab-track" class="sliding-pill-track grid grid-cols-2 gap-1 bg-[#E9ECEF] p-1 rounded-2xl">
+          <div id="quiz-tab-pill" class="sliding-pill-bg bg-white shadow-[0_2px_8px_rgba(15,23,42,0.08)]"></div>
           <button
             type="button"
             data-qtab="study"
-            class="quiz-tab-btn tap-spring py-2.5 px-3 rounded-xl text-xs font-extrabold transition-colors duration-200 flex items-center justify-center gap-1.5 text-white"
+            class="quiz-tab-btn tap-spring py-2.5 px-3 rounded-xl text-xs font-extrabold transition-colors duration-200 flex items-center justify-center gap-1.5 text-slate-950"
           >
             <i data-lucide="graduation-cap" class="w-4 h-4"></i>
             <span>勉強クイズ</span>
@@ -265,7 +264,7 @@
           <button
             type="button"
             data-qtab="wordbook"
-            class="quiz-tab-btn tap-spring py-2.5 px-3 rounded-xl text-xs font-extrabold transition-colors duration-200 flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-900"
+            class="quiz-tab-btn tap-spring py-2.5 px-3 rounded-xl text-xs font-extrabold transition-colors duration-200 flex items-center justify-center gap-1.5 text-slate-500 hover:text-slate-800"
           >
             <i data-lucide="book-open" class="w-4 h-4"></i>
             <span>単語帳クイズ</span>
@@ -274,33 +273,49 @@
 
         <!-- 勉強クイズ用：レベル1〜5スライダー -->
         <div id="setup-study-panel" class="p-4 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-2.5 transition-all duration-200">
-          <div class="flex items-center justify-between">
-            <label for="level-slider" class="text-xs font-bold text-slate-500">レベル</label>
-            <span id="level-label" class="px-2.5 py-0.5 rounded-full bg-surface text-slate-900 text-xs font-extrabold transition-all duration-150">Level 1（基礎 / 中3目安）</span>
+          <div class="flex items-center justify-between gap-2">
+            <label for="level-slider" class="text-sm sm:text-base font-extrabold text-slate-700 shrink-0">レベル</label>
+            <span id="level-label" class="px-3 py-1 rounded-full bg-mint-50 text-mint-600 text-xs sm:text-sm font-extrabold transition-all duration-150 truncate">Level 1（基礎 / 中3目安）</span>
           </div>
-          <input
-            id="level-slider"
-            type="range"
-            min="1"
-            max="5"
-            value="1"
-            step="1"
-            class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-950"
-          />
-          <div class="flex justify-between text-[11px] font-bold text-slate-400">
-            <span>中3</span>
-            <span>高1</span>
-            <span>高2</span>
-            <span>高3</span>
-            <span>大学</span>
+          <div class="space-y-1.5">
+            <!-- ボリューム風ピルスライダー（ミントグリーン × 白ピルつまみ × 5段階ドット） -->
+            <div id="level-pill-slider" role="slider" tabindex="0" aria-label="レベル" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" class="relative w-full h-9 rounded-full bg-[#E9ECEF] p-1 cursor-pointer select-none touch-none overflow-hidden shadow-inner">
+              <!-- 目盛りドット（Level 1〜5） -->
+              <div class="pointer-events-none absolute inset-y-0 left-[22px] right-[22px] flex items-center justify-between z-10">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
+              </div>
+              <div id="level-pill-fill" class="relative z-20 h-full rounded-full bg-mint-500 flex items-center justify-end p-1 transition-[width] duration-75" style="width: 44px; min-width: 44px;">
+                <div class="w-8 h-full rounded-full bg-white shadow-[0_2px_6px_rgba(15,23,42,0.18)] shrink-0"></div>
+              </div>
+              <input
+                id="level-slider"
+                type="range"
+                min="1"
+                max="5"
+                value="1"
+                step="1"
+                class="sr-only"
+              />
+            </div>
+            <div class="relative h-4 mx-[22px] text-xs font-bold text-slate-500 select-none">
+              <span class="absolute left-0 -translate-x-1/2">中3</span>
+              <span class="absolute left-1/4 -translate-x-1/2">高1</span>
+              <span class="absolute left-2/4 -translate-x-1/2">高2</span>
+              <span class="absolute left-3/4 -translate-x-1/2">高3</span>
+              <span class="absolute left-full -translate-x-1/2">大学</span>
+            </div>
           </div>
         </div>
 
         <!-- 単語帳クイズ用：カスタムドロップダウン -->
         <div id="setup-wordbook-panel" class="hidden p-4 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-2.5 relative z-30">
           <div class="flex items-center justify-between px-0.5">
-            <span class="text-xs font-bold text-slate-500">出題する単語帳</span>
-            <span id="wordbook-selected-info" class="px-2.5 py-0.5 rounded-full bg-surface text-slate-900 text-xs font-extrabold truncate max-w-[210px]">マイ単語帳 1（0語）</span>
+            <span class="text-sm sm:text-base font-extrabold text-slate-700">出題する単語帳</span>
+            <span id="wordbook-selected-info" class="px-3 py-1 rounded-full bg-surface text-slate-900 text-xs sm:text-sm font-extrabold truncate max-w-[210px]">マイ単語帳 1（0語）</span>
           </div>
 
           <div id="range-dropdown-wrapper" class="relative z-40">
@@ -309,39 +324,39 @@
               type="button"
               aria-haspopup="listbox"
               aria-expanded="false"
-              class="tap-spring w-full py-3.5 pl-4 pr-4 rounded-2xl bg-slate-950 text-white text-xs sm:text-sm font-bold shadow-blue-glow flex items-center justify-between gap-2.5"
+              class="tap-spring w-full py-3.5 pl-4 pr-4 rounded-2xl bg-[#F1F3F5] hover:bg-[#E9ECEF] border border-slate-200/80 text-slate-950 text-xs sm:text-sm font-extrabold shadow-2xs flex items-center justify-between gap-2.5"
             >
               <span class="flex items-center gap-2.5 min-w-0">
-                <i id="range-trigger-icon" data-lucide="bookmark" class="w-4 h-4 text-white/85 shrink-0"></i>
+                <i id="range-trigger-icon" data-lucide="bookmark" class="w-4 h-4 text-slate-600 shrink-0"></i>
                 <span id="range-trigger-text" class="truncate">マイ単語帳 1 (0語)</span>
               </span>
-              <i id="range-trigger-chevron" data-lucide="chevron-down" class="w-4 h-4 text-white/85 shrink-0 transition-transform duration-200"></i>
+              <i id="range-trigger-chevron" data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0 transition-transform duration-200"></i>
             </button>
 
             <div
               id="range-dropdown-menu"
               role="listbox"
-              class="hidden absolute left-0 right-0 top-[calc(100%+8px)] z-50 bg-white rounded-[28px] border border-slate-200/80 shadow-[0_20px_45px_-10px_rgba(15,23,42,0.18)] p-2.5 max-h-[296px] overflow-y-auto space-y-1"
+              class="hidden absolute left-0 right-0 top-[calc(100%+8px)] z-50 bg-[#F1F3F5] rounded-[24px] border border-slate-200/80 shadow-[0_16px_36px_-10px_rgba(15,23,42,0.14)] p-1.5 max-h-[296px] overflow-y-auto space-y-1"
             ></div>
           </div>
         </div>
 
         <!-- 出題モード -->
         <div class="relative z-10 p-4 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-2.5">
-          <span class="block px-0.5 text-xs font-bold text-slate-500">出題モード</span>
-          <div id="mode-pill-track" class="sliding-pill-track grid grid-cols-4 gap-1.5 bg-surface p-1.5 rounded-2xl">
-            <div id="mode-pill-bg" class="sliding-pill-bg bg-slate-950 shadow-blue-glow"></div>
-            <button type="button" data-mode="en-ja" class="mode-btn tap-spring py-2.5 px-1 rounded-xl text-center transition-colors duration-200 flex items-center justify-center text-white">
-              <span class="text-[11px] font-extrabold whitespace-nowrap">英 → 日</span>
+          <span class="block px-0.5 text-sm sm:text-base font-extrabold text-slate-700">出題モード</span>
+          <div id="mode-pill-track" class="sliding-pill-track grid grid-cols-4 gap-1 bg-[#F1F3F5] p-1 rounded-2xl">
+            <div id="mode-pill-bg" class="sliding-pill-bg bg-white shadow-[0_2px_8px_rgba(15,23,42,0.08)]"></div>
+            <button type="button" data-mode="en-ja" class="mode-btn tap-spring py-2.5 px-1 rounded-xl text-center transition-colors duration-200 flex items-center justify-center text-slate-950">
+              <span class="text-xs sm:text-sm font-extrabold whitespace-nowrap">英 → 日</span>
             </button>
-            <button type="button" data-mode="ja-en" class="mode-btn tap-spring py-2.5 px-1 rounded-xl text-center transition-colors duration-200 flex items-center justify-center text-slate-700 hover:text-slate-950">
-              <span class="text-[11px] font-extrabold whitespace-nowrap">日 → 英</span>
+            <button type="button" data-mode="ja-en" class="mode-btn tap-spring py-2.5 px-1 rounded-xl text-center transition-colors duration-200 flex items-center justify-center text-slate-500 hover:text-slate-800">
+              <span class="text-xs sm:text-sm font-extrabold whitespace-nowrap">日 → 英</span>
             </button>
-            <button type="button" data-mode="listen-ja" class="mode-btn tap-spring py-2.5 px-1 rounded-xl text-center transition-colors duration-200 flex items-center justify-center text-slate-700 hover:text-slate-950">
-              <span class="text-[11px] font-extrabold whitespace-nowrap">音 → 日</span>
+            <button type="button" data-mode="listen-ja" class="mode-btn tap-spring py-2.5 px-1 rounded-xl text-center transition-colors duration-200 flex items-center justify-center text-slate-500 hover:text-slate-800">
+              <span class="text-xs sm:text-sm font-extrabold whitespace-nowrap">音 → 日</span>
             </button>
-            <button type="button" data-mode="random" class="mode-btn tap-spring py-2.5 px-1 rounded-xl text-center transition-colors duration-200 flex items-center justify-center text-slate-700 hover:text-slate-950">
-              <span class="text-[11px] font-extrabold whitespace-nowrap">ランダム</span>
+            <button type="button" data-mode="random" class="mode-btn tap-spring py-2.5 px-1 rounded-xl text-center transition-colors duration-200 flex items-center justify-center text-slate-500 hover:text-slate-800">
+              <span class="text-xs sm:text-sm font-extrabold whitespace-nowrap">ランダム</span>
             </button>
           </div>
         </div>
@@ -349,24 +364,38 @@
         <!-- 問題数スライダー -->
         <div class="p-4 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-2.5">
           <div class="flex items-center justify-between">
-            <label for="count-slider" class="text-xs font-bold text-slate-500">問題数</label>
-            <span id="count-value" class="px-2.5 py-0.5 rounded-full bg-surface text-slate-900 text-sm font-extrabold tabular-nums transition-transform duration-150">10問</span>
+            <label for="count-slider" class="text-sm sm:text-base font-extrabold text-slate-700">問題数</label>
+            <span id="count-value" class="px-3 py-1 rounded-full bg-mint-50 text-mint-600 text-base font-extrabold tabular-nums transition-transform duration-150">10問</span>
           </div>
           <div class="space-y-1.5">
-            <input
-              id="count-slider"
-              type="range"
-              min="0"
-              max="20"
-              value="10"
-              step="1"
-              class="block w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-950"
-            />
-            <div class="relative h-3.5 mx-[9px] text-[10px] font-medium text-slate-400 tabular-nums select-none">
-              <span class="absolute left-0 -translate-x-1/2">0</span>
-              <span class="absolute left-1/4 -translate-x-1/2">5</span>
-              <span class="absolute left-2/4 -translate-x-1/2">10</span>
-              <span class="absolute left-3/4 -translate-x-1/2">15</span>
+            <!-- ボリューム風ピルスライダー（ミントグリーン × 白ピルつまみ × 目盛りドット / 最小5〜最大20） -->
+            <div id="count-pill-slider" role="slider" tabindex="0" aria-label="問題数" aria-valuemin="5" aria-valuemax="20" aria-valuenow="10" class="relative w-full h-9 rounded-full bg-[#E9ECEF] p-1 cursor-pointer select-none touch-none overflow-hidden shadow-inner">
+              <!-- 目盛りドット（5, 8, 11, 14, 17, 20 の等間隔ドット） -->
+              <div class="pointer-events-none absolute inset-y-0 left-[22px] right-[22px] flex items-center justify-between z-10">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
+              </div>
+              <div id="count-pill-fill" class="relative z-20 h-full rounded-full bg-mint-500 flex items-center justify-end p-1 transition-[width] duration-75" style="width: 44px; min-width: 44px;">
+                <div class="w-8 h-full rounded-full bg-white shadow-[0_2px_6px_rgba(15,23,42,0.18)] shrink-0"></div>
+              </div>
+              <input
+                id="count-slider"
+                type="range"
+                min="5"
+                max="20"
+                value="10"
+                step="1"
+                class="sr-only"
+              />
+            </div>
+            <div class="relative h-4 mx-[22px] text-xs font-bold text-slate-500 tabular-nums select-none">
+              <span class="absolute left-0 -translate-x-1/2">5</span>
+              <span class="absolute left-1/3 -translate-x-1/2">10</span>
+              <span class="absolute left-2/3 -translate-x-1/2">15</span>
               <span class="absolute left-full -translate-x-1/2">20</span>
             </div>
           </div>
@@ -377,10 +406,10 @@
           <button
             id="btn-start"
             type="button"
-            class="tap-spring group w-full py-4 px-6 rounded-full bg-mint-500 hover:bg-mint-600 text-white font-extrabold text-sm shadow-mint-glow flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none"
+            class="tap-spring group w-full py-4 px-6 rounded-full bg-mint-500 hover:bg-mint-600 text-white font-extrabold text-base shadow-mint-glow flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none"
           >
             <span>スタート</span>
-            <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"></i>
+            <i data-lucide="arrow-right" class="w-5 h-5 transition-transform duration-200 group-hover:translate-x-1"></i>
           </button>
         </div>
       </div>
@@ -512,9 +541,9 @@
       <div class="pt-1 space-y-3 flex-1 flex flex-col min-h-0">
         <div class="flex items-center justify-between shrink-0">
           <span class="text-xs font-bold text-slate-500">答え合わせ</span>
-          <div class="flex gap-1 bg-white p-1 rounded-full text-xs font-semibold shadow-2xs">
-            <button type="button" data-filter="all" class="filter-btn tap-spring px-3 py-1 rounded-full bg-slate-950 text-white transition-all">すべて</button>
-            <button type="button" data-filter="wrong" class="filter-btn tap-spring px-3 py-1 rounded-full text-slate-500 hover:text-slate-900 transition-all">不正解のみ</button>
+          <div class="flex gap-1 bg-[#E9ECEF] p-1 rounded-xl text-xs font-semibold">
+            <button type="button" data-filter="all" class="filter-btn tap-spring px-3 py-1 rounded-lg bg-white text-slate-950 font-extrabold shadow-[0_1px_4px_rgba(15,23,42,0.08)] transition-all">すべて</button>
+            <button type="button" data-filter="wrong" class="filter-btn tap-spring px-3 py-1 rounded-lg text-slate-500 hover:text-slate-800 transition-all">不正解のみ</button>
           </div>
         </div>
 
@@ -682,10 +711,10 @@
       </div>
 
       <div class="flex-1 min-h-[240px] flex items-center justify-center py-2">
-        <div id="flashcard-stage" class="flashcard-perspective w-full h-full max-h-[340px] cursor-pointer select-none">
+        <div id="flashcard-stage" class="flashcard-perspective w-full h-full max-h-[340px] cursor-pointer select-none touch-pan-y">
           <div id="flashcard-inner" class="flashcard-inner">
             <div class="flashcard-face rounded-[32px] bg-slate-950 text-white shadow-blue-glow p-6 flex flex-col items-center justify-between text-center">
-              <span class="px-3 py-1 rounded-full bg-white/10 text-[11px] font-bold text-white/80">タップで意味を表示</span>
+              <span class="px-3 py-1 rounded-full bg-white/10 text-[11px] font-bold text-white/80">タップで意味を表示・左右スワイプで切替</span>
               <div class="space-y-3 my-auto">
                 <p id="flashcard-en" class="text-3xl font-extrabold tracking-tight text-white break-words">apple</p>
                 <button id="btn-flashcard-speak" type="button" aria-label="発音を聴く" class="tap-spring mx-auto w-11 h-11 rounded-2xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">
@@ -734,9 +763,9 @@
       </div>
 
       <div class="flex items-center justify-between gap-2 shrink-0">
-        <div class="flex gap-1 bg-white p-1 rounded-full text-xs font-semibold shadow-2xs">
-          <button type="button" data-hfilter="all" class="history-filter-btn tap-spring px-3 py-1 rounded-full bg-slate-950 text-white font-bold transition-all">すべて</button>
-          <button type="button" data-hfilter="wrong" class="history-filter-btn tap-spring px-3 py-1 rounded-full text-slate-500 hover:text-slate-900 transition-all">間違えたもの</button>
+        <div class="flex gap-1 bg-[#F1F3F5] p-1 rounded-xl text-xs font-semibold">
+          <button type="button" data-hfilter="all" class="history-filter-btn tap-spring px-3 py-1.5 rounded-lg bg-white text-slate-950 font-extrabold shadow-[0_1px_4px_rgba(15,23,42,0.08)] transition-all">すべて</button>
+          <button type="button" data-hfilter="wrong" class="history-filter-btn tap-spring px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 transition-all">間違えたもの</button>
         </div>
         <button
           id="btn-start-history-quiz"
@@ -1485,7 +1514,7 @@
     };
 
     // ==========================================
-    // 3. ユーティリティ（シャッフル・音声再生・効果音・紙吹雪）
+    // 3. ユーティリティ（シャッフル・ネイティブ英語音声再生・効果音・紙吹雪）
     // ==========================================
     function shuffle(array) {
       const arr = [...array];
@@ -1496,15 +1525,159 @@
       return arr;
     }
 
-    function speakEnglish(text) {
-      if (!text || !('speechSynthesis' in window)) return;
+    let preferredEnglishVoice = null;
+    let activeAudioPlayer = null;
+    let speechUnlocked = false;
+
+    function pickBestEnglishVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return null;
+
+      // 日本語音声（Kyoko / Otoya / ja-JP など）が選ばれてカタカナ発音になるのを厳格に除外
+      const enVoices = voices.filter(v => {
+        const lang = (v.lang || '').toLowerCase();
+        const name = (v.name || '').toLowerCase();
+        return (lang.startsWith('en-') || lang.startsWith('en_')) &&
+               !lang.includes('ja') &&
+               !name.includes('kyoko') &&
+               !name.includes('otoya') &&
+               !name.includes('hattori') &&
+               !name.includes('o-ren');
+      });
+      if (enVoices.length === 0) return null;
+
+      // iOS / macOS / Chrome の自然な英語ネイティブ音声を優先順位付きで選択
+      const preferredNames = [
+        'Samantha',
+        'Ava',
+        'Allison',
+        'Alex',
+        'Daniel',
+        'Karen',
+        'Moira',
+        'Tessa',
+        'Google US English',
+        'Google UK English Female',
+        'Google UK English Male',
+        'Microsoft Aria',
+        'Microsoft Jenny',
+        'Microsoft Guy'
+      ];
+
+      for (const name of preferredNames) {
+        const found = enVoices.find(v => v.name && v.name.includes(name));
+        if (found) return found;
+      }
+
+      const usVoice = enVoices.find(v => /^en[-_]US$/i.test(v.lang));
+      return usVoice || enVoices[0];
+    }
+
+    if ('speechSynthesis' in window) {
+      preferredEnglishVoice = pickBestEnglishVoice();
+      window.speechSynthesis.onvoiceschanged = () => {
+        preferredEnglishVoice = pickBestEnglishVoice();
+      };
+    }
+
+    // ユーザーの最初のタップ時に iOS Safari の speechSynthesis をロック解除
+    function unlockSpeechOnUserGesture() {
+      if (speechUnlocked) return;
+      speechUnlocked = true;
+      if ('speechSynthesis' in window) {
+        try {
+          preferredEnglishVoice = pickBestEnglishVoice();
+          const silentUtter = new SpeechSynthesisUtterance(' ');
+          silentUtter.volume = 0;
+          silentUtter.lang = 'en-US';
+          window.speechSynthesis.speak(silentUtter);
+        } catch (_) {}
+      }
+    }
+    document.addEventListener('pointerdown', unlockSpeechOnUserGesture, { once: true, passive: true });
+
+    // オンライン辞書ネイティブ発音MP3のフォールバック再生（単語単体でネイティブ音声が利用可能な場合）
+    function playDictionaryAudioFallback(cleanText) {
+      return new Promise((resolve, reject) => {
+        const singleWord = cleanText.trim().toLowerCase();
+        if (!/^[a-z'-]+$/.test(singleWord)) {
+          reject(new Error('not-single-word'));
+          return;
+        }
+        try {
+          if (activeAudioPlayer) {
+            activeAudioPlayer.pause();
+            activeAudioPlayer = null;
+          }
+          const audio = new Audio(`https://api.dictionaryapi.dev/media/pronunciations/en/${encodeURIComponent(singleWord)}-us.mp3`);
+          activeAudioPlayer = audio;
+          audio.onended = () => resolve(true);
+          audio.onerror = () => reject(new Error('audio-error'));
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.catch(err => reject(err));
+          }
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function speakWithWebSpeech(text, voice) {
+      if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) {
+          window.speechSynthesis.resume();
+        }
         const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'en-US';
-        utter.rate = 0.95;
+        if (voice) {
+          utter.voice = voice;
+          utter.lang = voice.lang || 'en-US';
+        } else {
+          utter.lang = 'en-US';
+        }
+        utter.rate = 0.94;
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
         window.speechSynthesis.speak(utter);
       } catch (_) {}
+    }
+
+    function speakEnglish(text) {
+      if (!text) return;
+      const cleanText = String(text).trim();
+      if (!cleanText) return;
+
+      if (activeAudioPlayer) {
+        try {
+          activeAudioPlayer.pause();
+          activeAudioPlayer = null;
+        } catch (_) {}
+      }
+
+      if (!preferredEnglishVoice) {
+        preferredEnglishVoice = pickBestEnglishVoice();
+      }
+
+      // 英語ネイティブ音声が端末で取得できている場合は即座に Web Speech で再生
+      if (preferredEnglishVoice) {
+        speakWithWebSpeech(cleanText, preferredEnglishVoice);
+        return;
+      }
+
+      // まだ音声リストがロードされていない場合は少し待ってから再取得しつつ、単語なら辞書音声も試みる
+      setTimeout(() => {
+        preferredEnglishVoice = pickBestEnglishVoice();
+        if (preferredEnglishVoice) {
+          speakWithWebSpeech(cleanText, preferredEnglishVoice);
+        } else {
+          playDictionaryAudioFallback(cleanText).catch(() => {
+            speakWithWebSpeech(cleanText, null);
+          });
+        }
+      }, 80);
     }
 
     let audioCtx = null;
@@ -1578,7 +1751,7 @@
           p.rot += p.vrot;
           ctx.save();
           ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
+          ctx.rotate(p.vrot);
           ctx.fillStyle = p.color;
           ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
           ctx.restore();
@@ -2048,7 +2221,10 @@
       if (viewName === 'setup') {
         renderWordbookDropdown();
         updateSetupStartState();
-        requestAnimationFrame(syncAllSlidingPills);
+        requestAnimationFrame(() => {
+          syncAllSlidingPills();
+          syncAllPillSliders();
+        });
       } else if (viewName === 'books') {
         renderBooksList();
       } else if (viewName === 'vocab') {
@@ -2069,9 +2245,9 @@
       state.quizTab = tabName;
       document.querySelectorAll('.quiz-tab-btn').forEach(btn => {
         const active = btn.dataset.qtab === tabName;
-        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-950', active);
         btn.classList.toggle('text-slate-500', !active);
-        btn.classList.toggle('hover:text-slate-900', !active);
+        btn.classList.toggle('hover:text-slate-800', !active);
       });
 
       const studyPanel = document.getElementById('setup-study-panel');
@@ -2086,7 +2262,10 @@
       }
 
       updateSetupStartState();
-      requestAnimationFrame(syncAllSlidingPills);
+      requestAnimationFrame(() => {
+        syncAllSlidingPills();
+        syncAllPillSliders();
+      });
     }
 
     function renderWordbookDropdown() {
@@ -2107,13 +2286,15 @@
         const isSelected = selected && book.id === selected.id;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `w-full px-4 py-3 rounded-2xl text-left text-xs font-bold flex items-center justify-between gap-2 transition-colors ${
-          isSelected ? 'bg-slate-950 text-white' : 'text-slate-700 hover:bg-surface'
+        btn.className = `w-full px-3.5 py-2.5 rounded-2xl text-left text-xs font-extrabold flex items-center justify-between gap-2 transition-all ${
+          isSelected
+            ? 'bg-white text-slate-950 shadow-[0_2px_8px_rgba(15,23,42,0.08)]'
+            : 'text-slate-500 hover:text-slate-800 hover:bg-white/60'
         }`;
         btn.innerHTML = `
           <span class="truncate">${escapeHtml(book.name)}</span>
           <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold tabular-nums ${
-            isSelected ? 'bg-white/15 text-white' : 'bg-surface text-slate-600'
+            isSelected ? 'bg-[#F1F3F5] text-slate-900' : 'bg-white/70 text-slate-500'
           }">${book.words.length}語</span>
         `;
         btn.addEventListener('click', () => {
@@ -2155,7 +2336,7 @@
     function updateSetupStartState() {
       const btnStart = document.getElementById('btn-start');
       if (!btnStart) return;
-      if (state.questionCount <= 0) {
+      if (state.questionCount < 5) {
         btnStart.disabled = true;
         return;
       }
@@ -2417,9 +2598,12 @@
 
       document.querySelectorAll('.filter-btn').forEach(btn => {
         const active = btn.dataset.filter === state.resultFilter;
-        btn.classList.toggle('bg-slate-950', active);
-        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-slate-950', active);
+        btn.classList.toggle('font-extrabold', active);
+        btn.classList.toggle('shadow-[0_1px_4px_rgba(15,23,42,0.08)]', active);
         btn.classList.toggle('text-slate-500', !active);
+        btn.classList.toggle('hover:text-slate-800', !active);
       });
 
       const list = state.resultFilter === 'wrong'
@@ -2606,6 +2790,37 @@
       }
     }
 
+    function slideFlashcard(direction) {
+      const total = state.flashcardWords.length;
+      if (total <= 1) return;
+      const stage = document.getElementById('flashcard-stage');
+      if (!stage) return;
+
+      const exitX = direction === 'next' ? -120 : 120;
+      const enterX = direction === 'next' ? 120 : -120;
+      stage.style.transition = 'transform 0.18s ease-in, opacity 0.18s ease-in';
+      stage.style.transform = `translateX(${exitX}px) rotate(${direction === 'next' ? -6 : 6}deg)`;
+      stage.style.opacity = '0';
+
+      setTimeout(() => {
+        if (direction === 'next') {
+          state.flashcardIndex = (state.flashcardIndex + 1) % total;
+        } else {
+          state.flashcardIndex = (state.flashcardIndex - 1 + total) % total;
+        }
+        state.flashcardFlipped = false;
+        renderFlashcard();
+
+        stage.style.transition = 'none';
+        stage.style.transform = `translateX(${enterX}px)`;
+        void stage.offsetWidth;
+
+        stage.style.transition = 'transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease-out';
+        stage.style.transform = 'translateX(0px) rotate(0deg)';
+        stage.style.opacity = '1';
+      }, 170);
+    }
+
     // ==========================================
     // 11. 履歴単語帳
     // ==========================================
@@ -2617,10 +2832,12 @@
 
       document.querySelectorAll('.history-filter-btn').forEach(btn => {
         const active = btn.dataset.hfilter === state.historyFilter;
-        btn.classList.toggle('bg-slate-950', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('font-bold', active);
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-slate-950', active);
+        btn.classList.toggle('font-extrabold', active);
+        btn.classList.toggle('shadow-[0_1px_4px_rgba(15,23,42,0.08)]', active);
         btn.classList.toggle('text-slate-500', !active);
+        btn.classList.toggle('hover:text-slate-800', !active);
       });
 
       const filtered = state.historyFilter === 'wrong'
@@ -2908,42 +3125,41 @@
     // ==========================================
     // 14. イベントリスナー登録 & 初期化
     // ==========================================
+    let syncAllPillSliders = () => {};
+
     function bindEvents() {
       // フッターナビ
       document.querySelectorAll('.footer-nav-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          showView(btn.dataset.nav);
+          const target = btn.dataset.nav;
+          if (target) showView(target);
         });
       });
 
-      // 右下「＋」ボタン（マイ単語帳を開いて写真選択を起動）
-      document.getElementById('btn-fab-add-photo').addEventListener('click', () => {
-        if (!state.activeBookId && state.customBooks.length > 0) {
-          state.activeBookId = state.customBooks[0].id;
-        }
-        showView('vocab');
-        const fileInput = document.getElementById('vocab-image-input');
-        if (fileInput) fileInput.click();
-      });
+      // 右下「＋」FABボタン（写真追加画面へ直接ジャンプ）
+      const fabBtn = document.getElementById('btn-fab-add-photo');
+      if (fabBtn) {
+        fabBtn.addEventListener('click', () => {
+          if (!state.activeBookId && state.customBooks.length > 0) {
+            state.activeBookId = state.customBooks[0].id;
+          }
+          showView('vocab');
+        });
+      }
 
-      // クイズ種別タブ（「勉強クイズ」「単語帳クイズ」）
+      // クイズタブ切り替え（勉強クイズ / 単語帳クイズ）
       document.querySelectorAll('.quiz-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchQuizTab(btn.dataset.qtab));
       });
 
-      // レベルスライダー
-      const levelSlider = document.getElementById('level-slider');
-      levelSlider.addEventListener('input', e => {
-        state.level = Number(e.target.value);
-        const lvlObj = WORD_DATA[state.level] || WORD_DATA[1];
-        document.getElementById('level-label').textContent = lvlObj.name;
-      });
-
-      // 単語帳ドロップダウン
-      document.getElementById('range-dropdown-trigger').addEventListener('click', e => {
-        e.stopPropagation();
-        toggleWordbookDropdown();
-      });
+      // 単語帳ドロップダウン開閉
+      const ddTrigger = document.getElementById('range-dropdown-trigger');
+      if (ddTrigger) {
+        ddTrigger.addEventListener('click', e => {
+          e.stopPropagation();
+          toggleWordbookDropdown();
+        });
+      }
       document.addEventListener('click', e => {
         const wrapper = document.getElementById('range-dropdown-wrapper');
         if (wrapper && !wrapper.contains(e.target)) {
@@ -2951,33 +3167,127 @@
         }
       });
 
-      // 出題モード選択
+      // 出題モード切り替え
       document.querySelectorAll('.mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.mode = btn.dataset.mode;
           document.querySelectorAll('.mode-btn').forEach(b => {
             const active = b.dataset.mode === state.mode;
-            b.classList.toggle('text-white', active);
-            b.classList.toggle('text-slate-700', !active);
-            b.classList.toggle('hover:text-slate-950', !active);
+            b.classList.toggle('text-slate-950', active);
+            b.classList.toggle('text-slate-500', !active);
+            b.classList.toggle('hover:text-slate-800', !active);
           });
           syncAllSlidingPills();
         });
       });
 
-      // 問題数スライダー
-      const countSlider = document.getElementById('count-slider');
-      countSlider.addEventListener('input', e => {
-        state.questionCount = Number(e.target.value);
-        document.getElementById('count-value').textContent = `${state.questionCount}問`;
-        updateSetupStartState();
+      // 汎用ボリューム風ピルスライダーバインド関数
+      function bindPillSlider({ sliderEl, pillSliderEl, pillFillEl, min, max, initialVal, onValueChange }) {
+        let currentVal = initialVal;
+
+        function updateUI(val) {
+          const clamped = Math.max(min, Math.min(max, Math.round(val)));
+          currentVal = clamped;
+          sliderEl.value = String(clamped);
+          pillSliderEl.setAttribute('aria-valuenow', String(clamped));
+
+          const trackWidth = pillSliderEl.clientWidth || 300;
+          const innerTrack = Math.max(1, trackWidth - 8);
+          const minPillWidth = 44;
+          const ratio = (clamped - min) / Math.max(1, max - min);
+          const fillPx = minPillWidth + (innerTrack - minPillWidth) * ratio;
+          pillFillEl.style.width = `${fillPx}px`;
+
+          onValueChange(clamped);
+        }
+
+        function handlePointer(clientX) {
+          const rect = pillSliderEl.getBoundingClientRect();
+          const minPillWidth = 44;
+          const innerLeft = rect.left + 4 + minPillWidth / 2;
+          const innerWidth = Math.max(1, rect.width - 8 - minPillWidth);
+          const ratio = Math.max(0, Math.min(1, (clientX - innerLeft) / innerWidth));
+          const rawVal = min + ratio * (max - min);
+          updateUI(rawVal);
+        }
+
+        let isDragging = false;
+        pillSliderEl.addEventListener('pointerdown', e => {
+          isDragging = true;
+          pillSliderEl.setPointerCapture(e.pointerId);
+          handlePointer(e.clientX);
+        });
+        pillSliderEl.addEventListener('pointermove', e => {
+          if (!isDragging) return;
+          handlePointer(e.clientX);
+        });
+        const stopDrag = e => {
+          if (!isDragging) return;
+          isDragging = false;
+          if (e && e.pointerId !== undefined && pillSliderEl.hasPointerCapture(e.pointerId)) {
+            pillSliderEl.releasePointerCapture(e.pointerId);
+          }
+        };
+        pillSliderEl.addEventListener('pointerup', stopDrag);
+        pillSliderEl.addEventListener('pointercancel', stopDrag);
+
+        pillSliderEl.addEventListener('keydown', e => {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+            e.preventDefault();
+            updateUI(currentVal - 1);
+          } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            updateUI(currentVal + 1);
+          }
+        });
+
+        updateUI(initialVal);
+        return () => updateUI(currentVal);
+      }
+
+      const syncLevelSlider = bindPillSlider({
+        sliderEl: document.getElementById('level-slider'),
+        pillSliderEl: document.getElementById('level-pill-slider'),
+        pillFillEl: document.getElementById('level-pill-fill'),
+        min: 1,
+        max: 5,
+        initialVal: state.level,
+        onValueChange: val => {
+          state.level = val;
+          const lvlObj = WORD_DATA[val] || WORD_DATA[1];
+          const labelEl = document.getElementById('level-label');
+          if (labelEl) labelEl.textContent = lvlObj.name;
+        }
       });
 
-      // クイズスタート
-      document.getElementById('btn-start').addEventListener('click', () => startQuiz());
+      const syncCountSlider = bindPillSlider({
+        sliderEl: document.getElementById('count-slider'),
+        pillSliderEl: document.getElementById('count-pill-slider'),
+        pillFillEl: document.getElementById('count-pill-fill'),
+        min: 5,
+        max: 20,
+        initialVal: state.questionCount,
+        onValueChange: val => {
+          state.questionCount = val;
+          const valEl = document.getElementById('count-value');
+          if (valEl) valEl.textContent = `${val}問`;
+          updateSetupStartState();
+        }
+      });
 
-      // クイズ画面操作
+      syncAllPillSliders = () => {
+        syncLevelSlider();
+        syncCountSlider();
+      };
+
+      // スタート・終了・次へ・もう一度・設定へ
+      document.getElementById('btn-start').addEventListener('click', () => startQuiz());
       document.getElementById('btn-quit').addEventListener('click', () => showView('setup'));
+      document.getElementById('btn-next-question').addEventListener('click', () => advanceToNextQuestion());
+      document.getElementById('btn-retry').addEventListener('click', () => startQuiz());
+      document.getElementById('btn-home').addEventListener('click', () => showView('setup'));
+
+      // クイズ中の発音再生ボタン
       document.getElementById('btn-speak-question').addEventListener('click', () => {
         const q = state.questions[state.currentIndex];
         if (q) speakEnglish(q.word.en);
@@ -2994,15 +3304,8 @@
         const q = state.questions[state.currentIndex];
         if (q && q.word.exampleEn) speakEnglish(q.word.exampleEn);
       });
-      document.getElementById('btn-next-question').addEventListener('click', () => advanceToNextQuestion());
 
-      // 結果画面操作
-      document.getElementById('btn-retry').addEventListener('click', () => {
-        const prevWords = state.questions.map(q => q.word);
-        const badge = document.getElementById('quiz-badge').textContent;
-        startQuiz(prevWords, badge);
-      });
-      document.getElementById('btn-home').addEventListener('click', () => showView('setup'));
+      // 答え合わせフィルター
       document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.resultFilter = btn.dataset.filter;
@@ -3010,7 +3313,7 @@
         });
       });
 
-      // マイ単語帳作成
+      // マイ単語帳作成フォーム
       document.getElementById('create-book-form').addEventListener('submit', e => {
         e.preventDefault();
         const input = document.getElementById('new-book-name');
@@ -3029,21 +3332,25 @@
         renderBooksList();
       });
 
-      // マイ単語帳詳細操作
+      // マイ単語帳詳細：戻る・名前変更・削除
       document.getElementById('btn-vocab-back').addEventListener('click', () => showView('books'));
+
       document.getElementById('btn-edit-book-name').addEventListener('click', () => {
         const book = getActiveBook();
         if (!book) return;
         document.getElementById('vocab-title-display').classList.add('hidden');
-        document.getElementById('vocab-rename-form').classList.remove('hidden');
+        const form = document.getElementById('vocab-rename-form');
         const inp = document.getElementById('vocab-rename-input');
         inp.value = book.name;
+        form.classList.remove('hidden');
         inp.focus();
       });
+
       document.getElementById('btn-cancel-rename').addEventListener('click', () => {
         document.getElementById('vocab-rename-form').classList.add('hidden');
         document.getElementById('vocab-title-display').classList.remove('hidden');
       });
+
       document.getElementById('vocab-rename-form').addEventListener('submit', e => {
         e.preventDefault();
         const book = getActiveBook();
@@ -3054,6 +3361,7 @@
           renderVocabDetail();
         }
       });
+
       document.getElementById('btn-delete-book').addEventListener('click', () => {
         if (state.customBooks.length <= 1) {
           showVocabNotice('最後の1冊は削除できません', true);
@@ -3061,28 +3369,29 @@
         }
         state.customBooks = state.customBooks.filter(b => b.id !== state.activeBookId);
         state.activeBookId = state.customBooks[0].id;
-        if (state.selectedWordbookId === state.activeBookId || !state.customBooks.some(b => b.id === state.selectedWordbookId)) {
+        if (!state.customBooks.some(b => b.id === state.selectedWordbookId)) {
           state.selectedWordbookId = state.customBooks[0].id;
         }
         saveCustomBooks();
         showView('books');
       });
 
-      // 写真抽出・一括保存・手動追加
+      // 写真から英単語抽出
+      const imageInput = document.getElementById('vocab-image-input');
       document.getElementById('btn-trigger-photo-upload').addEventListener('click', () => {
-        document.getElementById('vocab-image-input').click();
+        imageInput.value = '';
+        imageInput.click();
       });
-      document.getElementById('vocab-image-input').addEventListener('change', e => {
+      imageInput.addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
-        if (file) {
-          extractWordsFromImage(file);
-          e.target.value = '';
-        }
+        if (file) extractWordsFromImage(file);
       });
+
       document.getElementById('btn-discard-extract').addEventListener('click', () => {
         document.getElementById('vocab-extract-panel').classList.add('hidden');
         state.extractedDrafts = [];
       });
+
       document.getElementById('btn-save-extracted').addEventListener('click', () => {
         const book = getActiveBook();
         if (!book) return;
@@ -3106,14 +3415,16 @@
         showVocabNotice(`${selected.length}語を追加しました！`);
       });
 
+      // 手入力で単語追加
       document.getElementById('vocab-manual-form').addEventListener('submit', e => {
         e.preventDefault();
         const book = getActiveBook();
+        if (!book) return;
         const enInp = document.getElementById('manual-en');
         const jaInp = document.getElementById('manual-ja');
         const en = enInp.value.trim();
         const ja = jaInp.value.trim();
-        if (!book || !en || !ja) return;
+        if (!en || !ja) return;
         book.words.unshift({ en, ja, exampleEn: '', exampleJa: '' });
         saveCustomBooks();
         enInp.value = '';
@@ -3121,6 +3432,7 @@
         renderVocabDetail();
       });
 
+      // マイ単語帳からフラッシュカード & クイズ開始
       document.getElementById('btn-open-flashcard').addEventListener('click', () => openFlashcardView());
       document.getElementById('btn-start-custom-quiz').addEventListener('click', () => {
         const book = getActiveBook();
@@ -3129,231 +3441,167 @@
         }
       });
 
-      // フラッシュカード操作（タップで反転・スワイプで前後移動）
-      document.getElementById('btn-flashcard-back').addEventListener('click', () => showView('vocab'));
+      // フラッシュカード操作（タップ裏返し・左右スワイプ・前後・シャッフル）
+      const fcStage = document.getElementById('flashcard-stage');
+      let fcStartX = 0;
+      let fcStartY = 0;
+      let fcSwiped = false;
+
+      fcStage.addEventListener('pointerdown', e => {
+        if (e.target.closest('#btn-flashcard-speak')) return;
+        fcStartX = e.clientX;
+        fcStartY = e.clientY;
+        fcSwiped = false;
+        fcStage.style.transition = 'none';
+      });
+
+      fcStage.addEventListener('pointermove', e => {
+        if (!fcStartX) return;
+        const dx = e.clientX - fcStartX;
+        const dy = e.clientY - fcStartY;
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+          fcSwiped = true;
+          fcStage.style.transform = `translateX(${dx * 0.65}px) rotate(${dx * 0.03}deg)`;
+        }
+      });
+
+      const handleFcEnd = e => {
+        if (!fcStartX) return;
+        const dx = e.clientX - fcStartX;
+        fcStartX = 0;
+        fcStartY = 0;
+
+        if (fcSwiped && Math.abs(dx) > 55) {
+          slideFlashcard(dx < 0 ? 'next' : 'prev');
+        } else {
+          fcStage.style.transition = 'transform 0.22s ease';
+          fcStage.style.transform = 'translateX(0px) rotate(0deg)';
+          if (!fcSwiped && !e.target.closest('#btn-flashcard-speak')) {
+            state.flashcardFlipped = !state.flashcardFlipped;
+            renderFlashcard();
+          }
+        }
+      };
+
+      fcStage.addEventListener('pointerup', handleFcEnd);
+      fcStage.addEventListener('pointercancel', () => {
+        fcStartX = 0;
+        fcStage.style.transform = 'translateX(0px) rotate(0deg)';
+      });
+
       document.getElementById('btn-flashcard-speak').addEventListener('click', e => {
         e.stopPropagation();
         const w = state.flashcardWords[state.flashcardIndex];
         if (w) speakEnglish(w.en);
       });
-
-      let touchStartX = 0;
-      let touchStartY = 0;
-      let currentDeltaX = 0;
-      let isDraggingCard = false;
-      let didSwipe = false;
-      const fcStage = document.getElementById('flashcard-stage');
-
-      function animateFlashcardTransition(direction) {
-        const total = state.flashcardWords.length;
-        if (total === 0) return;
-
-        const exitX = direction === 'next' ? -130 : 130;
-        const exitRot = direction === 'next' ? -8 : 8;
-        const enterX = direction === 'next' ? 90 : -90;
-        const enterRot = direction === 'next' ? 6 : -6;
-
-        fcStage.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
-        fcStage.style.transform = `translateX(${exitX}px) rotate(${exitRot}deg)`;
-        fcStage.style.opacity = '0';
-
-        setTimeout(() => {
-          state.flashcardFlipped = false;
-          if (direction === 'next') {
-            state.flashcardIndex = (state.flashcardIndex + 1) % total;
-          } else {
-            state.flashcardIndex = (state.flashcardIndex - 1 + total) % total;
-          }
-          renderFlashcard();
-
-          fcStage.style.transition = 'none';
-          fcStage.style.transform = `translateX(${enterX}px) rotate(${enterRot}deg)`;
-          fcStage.style.opacity = '0';
-          void fcStage.offsetWidth;
-
-          fcStage.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
-          fcStage.style.transform = 'translateX(0px) rotate(0deg)';
-          fcStage.style.opacity = '1';
-        }, 210);
-      }
-
-      fcStage.addEventListener('touchstart', e => {
-        if (!e.touches || !e.touches[0]) return;
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        currentDeltaX = 0;
-        isDraggingCard = true;
-        didSwipe = false;
-        fcStage.style.transition = 'none';
-      }, { passive: true });
-
-      fcStage.addEventListener('touchmove', e => {
-        if (!isDraggingCard || !e.touches || !e.touches[0]) return;
-        const dx = e.touches[0].clientX - touchStartX;
-        const dy = e.touches[0].clientY - touchStartY;
-        if (Math.abs(dx) > Math.abs(dy)) {
-          currentDeltaX = dx;
-          const rotateDeg = Math.max(-10, Math.min(10, dx * 0.045));
-          const opacityVal = Math.max(0.55, 1 - Math.abs(dx) / 420);
-          fcStage.style.transform = `translateX(${dx}px) rotate(${rotateDeg}deg)`;
-          fcStage.style.opacity = String(opacityVal);
-        }
-      }, { passive: true });
-
-      fcStage.addEventListener('touchend', e => {
-        if (!isDraggingCard) return;
-        isDraggingCard = false;
-        const dx = e.changedTouches && e.changedTouches[0]
-          ? e.changedTouches[0].clientX - touchStartX
-          : currentDeltaX;
-        const dy = e.changedTouches && e.changedTouches[0]
-          ? e.changedTouches[0].clientY - touchStartY
-          : 0;
-
-        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
-          didSwipe = true;
-          animateFlashcardTransition(dx < 0 ? 'next' : 'prev');
-        } else {
-          fcStage.style.transition = 'transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease';
-          fcStage.style.transform = 'translateX(0px) rotate(0deg)';
-          fcStage.style.opacity = '1';
-        }
-      }, { passive: true });
-
-      fcStage.addEventListener('click', () => {
-        if (didSwipe) {
-          didSwipe = false;
-          return;
-        }
-        state.flashcardFlipped = !state.flashcardFlipped;
-        renderFlashcard();
-      });
-
-      document.getElementById('btn-flashcard-prev').addEventListener('click', () => {
-        animateFlashcardTransition('prev');
-      });
-      document.getElementById('btn-flashcard-next').addEventListener('click', () => {
-        animateFlashcardTransition('next');
-      });
+      document.getElementById('btn-flashcard-back').addEventListener('click', () => showView('vocab'));
+      document.getElementById('btn-flashcard-prev').addEventListener('click', () => slideFlashcard('prev'));
+      document.getElementById('btn-flashcard-next').addEventListener('click', () => slideFlashcard('next'));
       document.getElementById('btn-flashcard-shuffle').addEventListener('click', () => {
-        if (state.flashcardWords.length === 0) return;
         state.flashcardWords = shuffle(state.flashcardWords);
         state.flashcardIndex = 0;
         state.flashcardFlipped = false;
         renderFlashcard();
       });
 
-      // 履歴単語帳操作
+      // 履歴単語帳フィルター & クイズ開始
       document.querySelectorAll('.history-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.historyFilter = btn.dataset.hfilter;
           renderHistoryList();
         });
       });
+
       document.getElementById('btn-start-history-quiz').addEventListener('click', () => {
-        const filtered = state.historyFilter === 'wrong'
+        const list = state.historyFilter === 'wrong'
           ? state.historyWords.filter(w => (w.wrongCount || 0) > 0)
           : state.historyWords;
-        if (filtered.length > 0) {
-          startQuiz(filtered, state.historyFilter === 'wrong' ? '履歴（要復習）' : '履歴単語帳');
+        if (list.length > 0) {
+          startQuiz(list, state.historyFilter === 'wrong' ? '履歴（要復習）' : '履歴単語帳');
         }
       });
 
-      // バックアップ＆復元ボタン
-      document.getElementById('btn-export-backup').addEventListener('click', () => {
-        exportBackupFile();
-      });
+      // 設定画面：バックアップ保存・復元
+      document.getElementById('btn-export-backup').addEventListener('click', () => exportBackupFile());
+      const importInput = document.getElementById('input-import-backup');
       document.getElementById('btn-import-backup').addEventListener('click', () => {
-        document.getElementById('input-import-backup').click();
+        importInput.value = '';
+        importInput.click();
       });
-      document.getElementById('input-import-backup').addEventListener('change', e => {
+      importInput.addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
-        if (file) {
-          importBackupFile(file);
-          e.target.value = '';
-        }
+        if (file) importBackupFile(file);
       });
 
-      // 設定画面（NGSL JSON読込 & Gemini APIキー保存）
+      // 設定画面：NGSL JSON URL 読込
       document.getElementById('btn-save-ngsl-url').addEventListener('click', async () => {
-        const urlVal = document.getElementById('input-ngsl-url').value.trim();
-        setSavedNgslUrl(urlVal);
-        const btn = document.getElementById('btn-save-ngsl-url');
-        btn.disabled = true;
-        const result = await loadExternalNgslData(urlVal);
-        btn.disabled = false;
+        const url = document.getElementById('input-ngsl-url').value.trim();
+        setSavedNgslUrl(url);
+        const res = await loadExternalNgslData(url || DEFAULT_NGSL_JSON_URL);
         renderSettingsView();
-        if (result.ok) {
-          showSettingsNotice(`NGSL単語データ（${result.count}語）を読み込みました！`);
+        if (res.ok) {
+          showSettingsNotice(`NGSL 単語データ（${res.count}語）を読み込みました！`);
         } else {
-          showSettingsNotice(`読み込み失敗（内蔵500語を使用中）: ${result.error}`, true);
+          showSettingsNotice(`読み込み失敗: ${res.error}（内蔵500語を使用します）`, true);
         }
       });
 
+      // 設定画面：Gemini APIキー表示切替・保存＆即接続テスト
       document.getElementById('btn-toggle-apikey-vis').addEventListener('click', () => {
         const inp = document.getElementById('input-gemini-apikey');
         inp.type = inp.type === 'password' ? 'text' : 'password';
       });
 
       document.getElementById('btn-save-apikey').addEventListener('click', async () => {
-        const val = document.getElementById('input-gemini-apikey').value.trim();
-        setSavedApiKey(val);
-        renderSettingsView();
+        const key = document.getElementById('input-gemini-apikey').value.trim();
+        const badge = document.getElementById('apikey-status-badge');
+        setSavedApiKey(key);
 
-        if (!val) {
+        if (!key) {
+          renderSettingsView();
           showSettingsNotice('APIキーを削除しました');
           return;
         }
 
-        const btn = document.getElementById('btn-save-apikey');
-        const badge = document.getElementById('apikey-status-badge');
-        const origHtml = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>接続テスト中...</span>`;
         if (badge) {
           badge.textContent = '接続テスト中...';
-          badge.className = 'px-2.5 py-1 rounded-full bg-amber-50 text-amber-600 text-xs font-extrabold shadow-2xs';
+          badge.className = 'px-2.5 py-1 rounded-full bg-surface text-slate-700 text-xs font-bold shadow-2xs';
         }
-        if (window.lucide) lucide.createIcons();
 
-        const testResult = await testGeminiApiConnection(val);
-
-        btn.disabled = false;
-        btn.innerHTML = origHtml;
-
-        if (testResult.ok) {
+        const testRes = await testGeminiApiConnection(key);
+        if (testRes.ok) {
           if (badge) {
             badge.textContent = '接続OK';
             badge.className = 'px-2.5 py-1 rounded-full bg-mint-50 text-mint-600 text-xs font-extrabold shadow-2xs';
           }
-          showSettingsNotice(`APIキーを保存し、接続テストに成功しました！（${testResult.model}）`);
+          showSettingsNotice(`接続テスト成功！（使用モデル: ${testRes.model}）`);
         } else {
           if (badge) {
             badge.textContent = '接続エラー';
             badge.className = 'px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-extrabold shadow-2xs';
           }
-          showSettingsNotice(`キーは保存しましたが接続テストに失敗しました: ${testResult.error}`, true);
+          showSettingsNotice(`接続エラー: ${testRes.error}`, true);
         }
       });
 
-      window.addEventListener('resize', syncAllSlidingPills);
+      window.addEventListener('resize', () => {
+        syncAllSlidingPills();
+        syncAllPillSliders();
+      });
     }
 
-    // ==========================================
-    // 15. 起動処理
-    // ==========================================
-    (function init() {
-      requestPersistentStorage();
+    async function init() {
       setupAppIconAndManifest();
+      requestPersistentStorage();
       loadCustomBooks();
       loadHistoryWords();
       bindEvents();
       showView('setup');
-      loadExternalNgslData().then(() => {
-        if (state.view === 'settings') renderSettingsView();
-      });
+      await loadExternalNgslData();
       if (window.lucide) lucide.createIcons();
-    })();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>
