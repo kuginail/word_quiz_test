@@ -237,6 +237,13 @@
     .flashcard-back {
       transform: rotateY(180deg);
     }
+
+    .bottom-sheet-backdrop {
+      transition: opacity 0.24s ease;
+    }
+    .bottom-sheet-panel {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
   </style>
 </head>
 <body class="bg-[#E9ECEF] text-slate-900 font-sans antialiased h-[100dvh] overflow-hidden flex items-center justify-center sm:p-4 selection:bg-mint-100 selection:text-slate-900">
@@ -301,12 +308,12 @@
                 class="sr-only"
               />
             </div>
-            <div class="relative h-4 mx-[22px] text-xs font-bold text-slate-500 select-none">
-              <span class="absolute left-0 -translate-x-1/2">中3</span>
-              <span class="absolute left-1/4 -translate-x-1/2">高1</span>
-              <span class="absolute left-2/4 -translate-x-1/2">高2</span>
-              <span class="absolute left-3/4 -translate-x-1/2">高3</span>
-              <span class="absolute left-full -translate-x-1/2">大学</span>
+            <div class="relative h-4 mx-[22px] text-xs font-bold text-slate-500 select-none whitespace-nowrap">
+              <span class="absolute left-0 -translate-x-1/2 whitespace-nowrap">中3</span>
+              <span class="absolute left-1/4 -translate-x-1/2 whitespace-nowrap">高1</span>
+              <span class="absolute left-2/4 -translate-x-1/2 whitespace-nowrap">高2</span>
+              <span class="absolute left-3/4 -translate-x-1/2 whitespace-nowrap">高3</span>
+              <span class="absolute left-full -translate-x-1/2 whitespace-nowrap">大学</span>
             </div>
           </div>
         </div>
@@ -392,11 +399,11 @@
                 class="sr-only"
               />
             </div>
-            <div class="relative h-4 mx-[22px] text-xs font-bold text-slate-500 tabular-nums select-none">
-              <span class="absolute left-0 -translate-x-1/2">5</span>
-              <span class="absolute left-1/3 -translate-x-1/2">10</span>
-              <span class="absolute left-2/3 -translate-x-1/2">15</span>
-              <span class="absolute left-full -translate-x-1/2">20</span>
+            <div class="relative h-4 mx-[22px] text-xs font-bold text-slate-500 tabular-nums select-none whitespace-nowrap">
+              <span class="absolute left-0 -translate-x-1/2 whitespace-nowrap">5</span>
+              <span class="absolute left-1/3 -translate-x-1/2 whitespace-nowrap">10</span>
+              <span class="absolute left-2/3 -translate-x-1/2 whitespace-nowrap">15</span>
+              <span class="absolute left-full -translate-x-1/2 whitespace-nowrap">20</span>
             </div>
           </div>
         </div>
@@ -558,21 +565,14 @@
         <span id="books-total-summary" class="px-3 py-1 rounded-full bg-white text-slate-900 text-xs font-extrabold tabular-nums shadow-2xs">0冊</span>
       </div>
 
-      <form id="create-book-form" class="flex gap-2 shrink-0">
-        <input
-          id="new-book-name"
-          type="text"
-          placeholder="新しい単語帳名（例: テスト範囲、旅行英語）"
-          class="flex-1 min-w-0 px-4 py-3 rounded-full bg-white shadow-2xs focus:outline-none focus:ring-2 focus:ring-slate-950 text-xs font-medium transition-all"
-        />
-        <button
-          type="submit"
-          class="tap-spring px-4 py-3 rounded-full bg-mint-500 hover:bg-mint-600 text-white text-xs font-extrabold shadow-mint-glow shrink-0 inline-flex items-center gap-1"
-        >
-          <i data-lucide="folder-plus" class="w-4 h-4"></i>
-          <span>作成</span>
-        </button>
-      </form>
+      <button
+        id="btn-open-create-book-sheet"
+        type="button"
+        class="tap-spring w-full py-3.5 px-5 rounded-full bg-mint-500 hover:bg-mint-600 text-white text-sm font-extrabold shadow-mint-glow shrink-0 inline-flex items-center justify-center gap-2"
+      >
+        <i data-lucide="folder-plus" class="w-4 h-4"></i>
+        <span>単語帳を作成</span>
+      </button>
 
       <div id="books-notice" class="hidden px-3.5 py-2.5 rounded-2xl text-xs font-medium shrink-0"></div>
 
@@ -789,6 +789,26 @@
 
       <div id="settings-notice" class="hidden px-3.5 py-2.5 rounded-2xl text-xs font-medium"></div>
 
+      <!-- バイブレーション（触覚フィードバック）設定カード -->
+      <div class="p-5 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
+        <div class="min-w-0 space-y-0.5">
+          <span class="block text-sm font-extrabold text-slate-900">バイブレーション</span>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            スライダー操作や正解・不正解時に振動でフィードバックします
+          </p>
+        </div>
+        <button
+          id="btn-toggle-haptics"
+          type="button"
+          role="switch"
+          aria-checked="true"
+          aria-label="バイブレーションのオン・オフ"
+          class="tap-spring relative w-12 h-7 rounded-full bg-mint-500 transition-colors duration-200 shrink-0 p-0.5"
+        >
+          <span id="haptics-switch-knob" class="block w-6 h-6 rounded-full bg-white shadow-sm transition-transform duration-200 translate-x-5"></span>
+        </button>
+      </div>
+
       <!-- データバックアップ＆復元カード -->
       <div class="p-5 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -940,7 +960,145 @@
       </div>
     </footer>
 
+    <!-- 単語帳作成用ボトムシート -->
+    <div
+      id="create-book-sheet-backdrop"
+      class="bottom-sheet-backdrop hidden opacity-0 absolute inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px] flex items-end justify-center"
+      aria-hidden="true"
+    >
+      <div
+        id="create-book-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="create-book-sheet-title"
+        class="bottom-sheet-panel translate-y-full w-full bg-white rounded-t-[32px] px-6 pt-3 pb-7 shadow-[0_-16px_40px_rgba(15,23,42,0.16)] space-y-4"
+        style="padding-bottom: calc(1.75rem + var(--safe-bottom));"
+      >
+        <!-- ハンドルバー -->
+        <div class="w-10 h-1.5 rounded-full bg-slate-200 mx-auto"></div>
+
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="create-book-sheet-title" class="text-base font-extrabold text-slate-900">新しい単語帳を作成</h3>
+          <button
+            id="btn-close-create-book-sheet"
+            type="button"
+            aria-label="閉じる"
+            class="tap-spring w-8 h-8 rounded-full bg-surface hover:bg-slate-200 text-slate-500 flex items-center justify-center"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form id="create-book-form" class="space-y-3.5">
+          <div class="space-y-1.5">
+            <label for="new-book-name" class="block text-xs font-bold text-slate-500 px-1">単語帳名</label>
+            <input
+              id="new-book-name"
+              type="text"
+              autocomplete="off"
+              placeholder="例: テスト範囲、旅行英語、TOEIC対策"
+              class="w-full px-4 py-3.5 rounded-2xl bg-surface border border-slate-200/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-950 text-sm font-bold text-slate-900 transition-all"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button
+              id="btn-cancel-create-book"
+              type="button"
+              class="tap-spring py-3.5 px-4 rounded-full bg-surface hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold"
+            >
+              キャンセル
+            </button>
+            <button
+              type="submit"
+              class="tap-spring py-3.5 px-4 rounded-full bg-mint-500 hover:bg-mint-600 text-white text-xs sm:text-sm font-extrabold shadow-mint-glow inline-flex items-center justify-center gap-1.5"
+            >
+              <i data-lucide="check" class="w-4 h-4"></i>
+              <span>作成する</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 履歴単語詳細用ボトムシート -->
+    <div
+      id="history-detail-sheet-backdrop"
+      class="bottom-sheet-backdrop hidden opacity-0 absolute inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px] flex items-end justify-center"
+      aria-hidden="true"
+    >
+      <div
+        id="history-detail-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="history-sheet-word"
+        class="bottom-sheet-panel translate-y-full w-full bg-white rounded-t-[32px] px-6 pt-3 pb-7 shadow-[0_-16px_40px_rgba(15,23,42,0.16)] space-y-4"
+        style="padding-bottom: calc(1.75rem + var(--safe-bottom));"
+      >
+        <!-- ハンドルバー -->
+        <div class="w-10 h-1.5 rounded-full bg-slate-200 mx-auto"></div>
+
+        <div class="flex items-start justify-between gap-2">
+          <div class="space-y-1.5 min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="history-sheet-status-badge" class="px-2.5 py-0.5 rounded-full bg-mint-50 text-mint-600 text-[11px] font-extrabold">学習済み</span>
+              <span id="history-sheet-count-badge" class="px-2.5 py-0.5 rounded-full bg-surface text-slate-500 text-[11px] font-bold tabular-nums">出題 1回</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <h3 id="history-sheet-word" class="text-2xl font-extrabold text-slate-900 break-words">apple</h3>
+              <button
+                id="btn-history-sheet-speak-word"
+                type="button"
+                aria-label="英単語の発音を聴く"
+                class="tap-spring w-9 h-9 rounded-2xl bg-slate-950 hover:bg-slate-800 text-white flex items-center justify-center shrink-0 shadow-2xs"
+              >
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <p id="history-sheet-meaning" class="text-sm font-bold text-slate-600 break-words">りんご</p>
+          </div>
+
+          <button
+            id="btn-close-history-sheet"
+            type="button"
+            aria-label="閉じる"
+            class="tap-spring w-8 h-8 rounded-full bg-surface hover:bg-slate-200 text-slate-500 flex items-center justify-center shrink-0"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- 例文表示エリア -->
+        <div id="history-sheet-example-box" class="p-4 rounded-2xl bg-surface space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-slate-400">例文</span>
+            <button
+              id="btn-history-sheet-speak-example"
+              type="button"
+              aria-label="例文を再生"
+              class="tap-spring px-2.5 py-1 rounded-xl bg-white hover:bg-slate-100 text-slate-800 text-[11px] font-bold shadow-2xs inline-flex items-center gap-1"
+            >
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              <span>例文を聴く</span>
+            </button>
+          </div>
+          <p id="history-sheet-example-en" class="text-sm font-bold text-slate-900 leading-relaxed break-words"></p>
+          <p id="history-sheet-example-ja" class="text-xs font-medium text-slate-500 leading-relaxed break-words"></p>
+        </div>
+
+        <div id="history-sheet-no-example" class="hidden p-4 rounded-2xl bg-surface text-center text-xs font-bold text-slate-400">
+          この単語には例文が登録されていません
+        </div>
+      </div>
+    </div>
+
   </main>
+
+  <!-- iOS Safari 向け触覚フィードバック（Taptic Engine）用トリガー -->
+  <div class="fixed -left-[9999px] -top-[9999px] opacity-0 pointer-events-none" aria-hidden="true">
+    <input id="ios-haptic-input" type="checkbox" switch />
+    <label id="ios-haptic-label" for="ios-haptic-input"></label>
+  </div>
 
   <script>
     // ==========================================
@@ -1483,6 +1641,7 @@
     const STORAGE_KEY_HISTORY = 'word_quiz_history_v1';
     const STORAGE_KEY_API = 'word_quiz_gemini_apikey_v1';
     const STORAGE_KEY_NGSL_URL = 'word_quiz_ngsl_url_v1';
+    const STORAGE_KEY_HAPTICS = 'word_quiz_haptics_v1';
     const DEFAULT_NGSL_JSON_URL = './ngsl.json';
 
     // ==========================================
@@ -1494,6 +1653,7 @@
       level: 1,
       mode: 'en-ja', // 'en-ja' | 'ja-en' | 'listen-ja' | 'random'
       questionCount: 10,
+      hapticsEnabled: true,
       selectedWordbookId: '',
       customBooks: [],
       activeBookId: '',
@@ -1514,8 +1674,47 @@
     };
 
     // ==========================================
-    // 3. ユーティリティ（シャッフル・ネイティブ英語音声再生・効果音・紙吹雪）
+    // 3. ユーティリティ（シャッフル・バイブレーション・ネイティブ英語音声再生・効果音・紙吹雪）
     // ==========================================
+    function loadHapticsSetting() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_HAPTICS);
+        state.hapticsEnabled = saved === null ? true : saved === '1';
+      } catch (_) {
+        state.hapticsEnabled = true;
+      }
+    }
+
+    function saveHapticsSetting(enabled) {
+      state.hapticsEnabled = Boolean(enabled);
+      try {
+        localStorage.setItem(STORAGE_KEY_HAPTICS, state.hapticsEnabled ? '1' : '0');
+      } catch (_) {}
+    }
+
+    // Android（Vibration API）& iOS Safari（switch要素によるTaptic Engine）両対応の触覚フィードバック
+    function triggerHaptic(type = 'light') {
+      if (!state.hapticsEnabled) return;
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          const patterns = {
+            tick: 8,
+            light: 12,
+            medium: 20,
+            success: [18, 40, 28],
+            error: [45, 35, 65],
+            celebrate: [24, 45, 24, 45, 60]
+          };
+          navigator.vibrate(patterns[type] || 12);
+          return;
+        }
+        const iosLabel = document.getElementById('ios-haptic-label');
+        if (iosLabel) {
+          iosLabel.click();
+        }
+      } catch (_) {}
+    }
+
     function shuffle(array) {
       const arr = [...array];
       for (let i = arr.length - 1; i > 0; i--) {
@@ -2503,6 +2702,7 @@
 
       recordQuizHistory(q.word, isCorrect);
       playFeedbackTone(isCorrect);
+      triggerHaptic(isCorrect ? 'success' : 'error');
 
       if (q.dir === 'listen-ja') {
         document.getElementById('quiz-question').classList.remove('hidden');
@@ -2588,6 +2788,7 @@
       renderResultList();
 
       if (rate === 100 && total > 0) {
+        triggerHaptic('celebrate');
         launchConfetti();
       }
     }
@@ -2824,6 +3025,92 @@
     // ==========================================
     // 11. 履歴単語帳
     // ==========================================
+    let activeHistorySheetWord = null;
+
+    function resolveWordExample(wordObj) {
+      if (!wordObj) return { exampleEn: '', exampleJa: '' };
+      if (wordObj.exampleEn) {
+        return { exampleEn: wordObj.exampleEn, exampleJa: wordObj.exampleJa || '' };
+      }
+      const key = String(wordObj.en || '').trim().toLowerCase();
+      if (!key) return { exampleEn: '', exampleJa: '' };
+
+      for (const lvl of Object.values(WORD_DATA)) {
+        const found = lvl.words.find(w => w.en.trim().toLowerCase() === key && w.exampleEn);
+        if (found) return { exampleEn: found.exampleEn, exampleJa: found.exampleJa || '' };
+      }
+      for (const book of state.customBooks) {
+        const found = (book.words || []).find(w => w.en.trim().toLowerCase() === key && w.exampleEn);
+        if (found) return { exampleEn: found.exampleEn, exampleJa: found.exampleJa || '' };
+      }
+      return { exampleEn: '', exampleJa: '' };
+    }
+
+    function openHistoryDetailSheet(wordObj) {
+      const backdrop = document.getElementById('history-detail-sheet-backdrop');
+      const panel = document.getElementById('history-detail-sheet');
+      if (!backdrop || !panel || !wordObj) return;
+
+      activeHistorySheetWord = wordObj;
+      triggerHaptic('light');
+
+      const wrongCount = wordObj.wrongCount || 0;
+      const seenCount = wordObj.seenCount || 1;
+      const statusBadge = document.getElementById('history-sheet-status-badge');
+      const countBadge = document.getElementById('history-sheet-count-badge');
+
+      if (statusBadge) {
+        if (wrongCount > 0) {
+          statusBadge.textContent = `要復習 ×${wrongCount}`;
+          statusBadge.className = 'px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[11px] font-extrabold';
+        } else {
+          statusBadge.textContent = '学習済み';
+          statusBadge.className = 'px-2.5 py-0.5 rounded-full bg-mint-50 text-mint-600 text-[11px] font-extrabold';
+        }
+      }
+      if (countBadge) {
+        countBadge.textContent = `出題 ${seenCount}回`;
+      }
+
+      document.getElementById('history-sheet-word').textContent = wordObj.en;
+      document.getElementById('history-sheet-meaning').textContent = wordObj.ja;
+
+      const { exampleEn, exampleJa } = resolveWordExample(wordObj);
+      const exBox = document.getElementById('history-sheet-example-box');
+      const noExBox = document.getElementById('history-sheet-no-example');
+
+      if (exampleEn) {
+        document.getElementById('history-sheet-example-en').textContent = exampleEn;
+        document.getElementById('history-sheet-example-ja').textContent = exampleJa;
+        exBox.classList.remove('hidden');
+        noExBox.classList.add('hidden');
+      } else {
+        exBox.classList.add('hidden');
+        noExBox.classList.remove('hidden');
+      }
+
+      backdrop.classList.remove('hidden');
+      backdrop.setAttribute('aria-hidden', 'false');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full');
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeHistoryDetailSheet() {
+      const backdrop = document.getElementById('history-detail-sheet-backdrop');
+      const panel = document.getElementById('history-detail-sheet');
+      if (!backdrop || !panel) return;
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full');
+      backdrop.setAttribute('aria-hidden', 'true');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+      }, 260);
+    }
+
     function renderHistoryList() {
       const listEl = document.getElementById('history-word-list');
       const totalBadge = document.getElementById('history-total-badge');
@@ -2862,7 +3149,7 @@
       filtered.forEach(w => {
         const wrongCount = w.wrongCount || 0;
         const item = document.createElement('div');
-        item.className = 'p-3.5 rounded-2xl bg-white shadow-2xs flex items-center justify-between gap-2';
+        item.className = 'tap-spring cursor-pointer p-3.5 rounded-2xl bg-white hover:bg-slate-50/90 shadow-2xs flex items-center justify-between gap-2';
         item.innerHTML = `
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
@@ -2875,7 +3162,11 @@
             <i data-lucide="volume-2" class="w-4 h-4"></i>
           </button>
         `;
-        item.querySelector('.btn-hist-speak').addEventListener('click', () => speakEnglish(w.en));
+        item.addEventListener('click', () => openHistoryDetailSheet(w));
+        item.querySelector('.btn-hist-speak').addEventListener('click', e => {
+          e.stopPropagation();
+          speakEnglish(w.en);
+        });
         listEl.appendChild(item);
       });
 
@@ -2886,6 +3177,16 @@
     // 12. 設定画面（APIキー & NGSL JSON）
     // ==========================================
     function renderSettingsView() {
+      const hapticsBtn = document.getElementById('btn-toggle-haptics');
+      const hapticsKnob = document.getElementById('haptics-switch-knob');
+      if (hapticsBtn && hapticsKnob) {
+        hapticsBtn.setAttribute('aria-checked', String(state.hapticsEnabled));
+        hapticsBtn.classList.toggle('bg-mint-500', state.hapticsEnabled);
+        hapticsBtn.classList.toggle('bg-slate-200', !state.hapticsEnabled);
+        hapticsKnob.classList.toggle('translate-x-5', state.hapticsEnabled);
+        hapticsKnob.classList.toggle('translate-x-0', !state.hapticsEnabled);
+      }
+
       const apiInput = document.getElementById('input-gemini-apikey');
       const apiBadge = document.getElementById('apikey-status-badge');
       const savedKey = getSavedApiKey();
@@ -3132,7 +3433,10 @@
       document.querySelectorAll('.footer-nav-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = btn.dataset.nav;
-          if (target) showView(target);
+          if (target) {
+            triggerHaptic('light');
+            showView(target);
+          }
         });
       });
 
@@ -3140,6 +3444,7 @@
       const fabBtn = document.getElementById('btn-fab-add-photo');
       if (fabBtn) {
         fabBtn.addEventListener('click', () => {
+          triggerHaptic('light');
           if (!state.activeBookId && state.customBooks.length > 0) {
             state.activeBookId = state.customBooks[0].id;
           }
@@ -3149,7 +3454,10 @@
 
       // クイズタブ切り替え（勉強クイズ / 単語帳クイズ）
       document.querySelectorAll('.quiz-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchQuizTab(btn.dataset.qtab));
+        btn.addEventListener('click', () => {
+          if (state.quizTab !== btn.dataset.qtab) triggerHaptic('light');
+          switchQuizTab(btn.dataset.qtab);
+        });
       });
 
       // 単語帳ドロップダウン開閉
@@ -3170,6 +3478,7 @@
       // 出題モード切り替え
       document.querySelectorAll('.mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
+          if (state.mode !== btn.dataset.mode) triggerHaptic('light');
           state.mode = btn.dataset.mode;
           document.querySelectorAll('.mode-btn').forEach(b => {
             const active = b.dataset.mode === state.mode;
@@ -3185,8 +3494,9 @@
       function bindPillSlider({ sliderEl, pillSliderEl, pillFillEl, min, max, initialVal, onValueChange }) {
         let currentVal = initialVal;
 
-        function updateUI(val) {
+        function updateUI(val, fromUser = false) {
           const clamped = Math.max(min, Math.min(max, Math.round(val)));
+          const changed = clamped !== currentVal;
           currentVal = clamped;
           sliderEl.value = String(clamped);
           pillSliderEl.setAttribute('aria-valuenow', String(clamped));
@@ -3198,6 +3508,10 @@
           const fillPx = minPillWidth + (innerTrack - minPillWidth) * ratio;
           pillFillEl.style.width = `${fillPx}px`;
 
+          if (fromUser && changed) {
+            triggerHaptic('tick');
+          }
+
           onValueChange(clamped);
         }
 
@@ -3208,7 +3522,7 @@
           const innerWidth = Math.max(1, rect.width - 8 - minPillWidth);
           const ratio = Math.max(0, Math.min(1, (clientX - innerLeft) / innerWidth));
           const rawVal = min + ratio * (max - min);
-          updateUI(rawVal);
+          updateUI(rawVal, true);
         }
 
         let isDragging = false;
@@ -3234,15 +3548,15 @@
         pillSliderEl.addEventListener('keydown', e => {
           if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
             e.preventDefault();
-            updateUI(currentVal - 1);
+            updateUI(currentVal - 1, true);
           } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
             e.preventDefault();
-            updateUI(currentVal + 1);
+            updateUI(currentVal + 1, true);
           }
         });
 
-        updateUI(initialVal);
-        return () => updateUI(currentVal);
+        updateUI(initialVal, false);
+        return () => updateUI(currentVal, false);
       }
 
       const syncLevelSlider = bindPillSlider({
@@ -3281,10 +3595,16 @@
       };
 
       // スタート・終了・次へ・もう一度・設定へ
-      document.getElementById('btn-start').addEventListener('click', () => startQuiz());
+      document.getElementById('btn-start').addEventListener('click', () => {
+        triggerHaptic('medium');
+        startQuiz();
+      });
       document.getElementById('btn-quit').addEventListener('click', () => showView('setup'));
       document.getElementById('btn-next-question').addEventListener('click', () => advanceToNextQuestion());
-      document.getElementById('btn-retry').addEventListener('click', () => startQuiz());
+      document.getElementById('btn-retry').addEventListener('click', () => {
+        triggerHaptic('medium');
+        startQuiz();
+      });
       document.getElementById('btn-home').addEventListener('click', () => showView('setup'));
 
       // クイズ中の発音再生ボタン
@@ -3313,11 +3633,62 @@
         });
       });
 
-      // マイ単語帳作成フォーム
+      // マイ単語帳作成ボトムシートの開閉 & 作成フォーム
+      const sheetBackdrop = document.getElementById('create-book-sheet-backdrop');
+      const sheetPanel = document.getElementById('create-book-sheet');
+      const newBookInput = document.getElementById('new-book-name');
+
+      function openCreateBookSheet() {
+        if (!sheetBackdrop || !sheetPanel) return;
+        triggerHaptic('light');
+        sheetBackdrop.classList.remove('hidden');
+        sheetBackdrop.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => {
+          sheetBackdrop.classList.remove('opacity-0');
+          sheetPanel.classList.remove('translate-y-full');
+        });
+        if (newBookInput) {
+          newBookInput.value = '';
+          setTimeout(() => newBookInput.focus(), 180);
+        }
+      }
+
+      function closeCreateBookSheet() {
+        if (!sheetBackdrop || !sheetPanel) return;
+        sheetBackdrop.classList.add('opacity-0');
+        sheetPanel.classList.add('translate-y-full');
+        sheetBackdrop.setAttribute('aria-hidden', 'true');
+        setTimeout(() => {
+          sheetBackdrop.classList.add('hidden');
+        }, 260);
+      }
+
+      const openSheetBtn = document.getElementById('btn-open-create-book-sheet');
+      if (openSheetBtn) {
+        openSheetBtn.addEventListener('click', openCreateBookSheet);
+      }
+      const closeSheetBtn = document.getElementById('btn-close-create-book-sheet');
+      if (closeSheetBtn) {
+        closeSheetBtn.addEventListener('click', closeCreateBookSheet);
+      }
+      const cancelSheetBtn = document.getElementById('btn-cancel-create-book');
+      if (cancelSheetBtn) {
+        cancelSheetBtn.addEventListener('click', closeCreateBookSheet);
+      }
+      if (sheetBackdrop) {
+        sheetBackdrop.addEventListener('click', e => {
+          if (e.target === sheetBackdrop) closeCreateBookSheet();
+        });
+      }
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && sheetBackdrop && !sheetBackdrop.classList.contains('hidden')) {
+          closeCreateBookSheet();
+        }
+      });
+
       document.getElementById('create-book-form').addEventListener('submit', e => {
         e.preventDefault();
-        const input = document.getElementById('new-book-name');
-        const name = input.value.trim();
+        const name = newBookInput ? newBookInput.value.trim() : '';
         if (!name) return;
         const newBook = {
           id: 'book_' + Date.now(),
@@ -3328,7 +3699,9 @@
         state.activeBookId = newBook.id;
         state.selectedWordbookId = newBook.id;
         saveCustomBooks();
-        input.value = '';
+        triggerHaptic('success');
+        if (newBookInput) newBookInput.value = '';
+        closeCreateBookSheet();
         renderBooksList();
       });
 
@@ -3472,11 +3845,13 @@
         fcStartY = 0;
 
         if (fcSwiped && Math.abs(dx) > 55) {
+          triggerHaptic('tick');
           slideFlashcard(dx < 0 ? 'next' : 'prev');
         } else {
           fcStage.style.transition = 'transform 0.22s ease';
           fcStage.style.transform = 'translateX(0px) rotate(0deg)';
           if (!fcSwiped && !e.target.closest('#btn-flashcard-speak')) {
+            triggerHaptic('light');
             state.flashcardFlipped = !state.flashcardFlipped;
             renderFlashcard();
           }
@@ -3520,6 +3895,41 @@
           startQuiz(list, state.historyFilter === 'wrong' ? '履歴（要復習）' : '履歴単語帳');
         }
       });
+
+      // 履歴単語詳細ボトムシート操作
+      const historySheetBackdrop = document.getElementById('history-detail-sheet-backdrop');
+      const closeHistorySheetBtn = document.getElementById('btn-close-history-sheet');
+      if (closeHistorySheetBtn) {
+        closeHistorySheetBtn.addEventListener('click', closeHistoryDetailSheet);
+      }
+      if (historySheetBackdrop) {
+        historySheetBackdrop.addEventListener('click', e => {
+          if (e.target === historySheetBackdrop) closeHistoryDetailSheet();
+        });
+      }
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && historySheetBackdrop && !historySheetBackdrop.classList.contains('hidden')) {
+          closeHistoryDetailSheet();
+        }
+      });
+      document.getElementById('btn-history-sheet-speak-word').addEventListener('click', () => {
+        if (activeHistorySheetWord) speakEnglish(activeHistorySheetWord.en);
+      });
+      document.getElementById('btn-history-sheet-speak-example').addEventListener('click', () => {
+        if (!activeHistorySheetWord) return;
+        const { exampleEn } = resolveWordExample(activeHistorySheetWord);
+        if (exampleEn) speakEnglish(exampleEn);
+      });
+
+      // 設定画面：バイブレーション切替
+      const hapticsToggleBtn = document.getElementById('btn-toggle-haptics');
+      if (hapticsToggleBtn) {
+        hapticsToggleBtn.addEventListener('click', () => {
+          saveHapticsSetting(!state.hapticsEnabled);
+          renderSettingsView();
+          if (state.hapticsEnabled) triggerHaptic('medium');
+        });
+      }
 
       // 設定画面：バックアップ保存・復元
       document.getElementById('btn-export-backup').addEventListener('click', () => exportBackupFile());
@@ -3593,6 +4003,7 @@
     async function init() {
       setupAppIconAndManifest();
       requestPersistentStorage();
+      loadHapticsSetting();
       loadCustomBooks();
       loadHistoryWords();
       bindEvents();
