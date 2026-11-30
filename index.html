@@ -751,14 +751,44 @@
       <div id="history-word-list" class="flex-1 min-h-0 overflow-y-auto space-y-2 pr-1 pb-12"></div>
     </section>
 
-    <!-- 7. 設定画面 (Settings View: GitHub NGSL JSON & Gemini APIキー) -->
-    <section id="view-settings" class="hidden flex-1 min-h-0 flex flex-col p-6 sm:p-7 pb-[calc(7.5rem+var(--safe-bottom))] space-y-4 overflow-y-auto">
+    <!-- 7. 設定画面 (Settings View: GitHub NGSL JSON, Gemini APIキー & データバックアップ) -->
+    <section id="view-settings" class="hidden flex-1 min-h-0 flex flex-col p-6 sm:p-7 pb-[calc(8.5rem+var(--safe-bottom))] space-y-4 overflow-y-auto">
       <div class="flex items-center justify-between pt-1">
         <h2 class="text-lg font-extrabold text-slate-900">設定</h2>
         <span id="apikey-status-badge" class="px-2.5 py-1 rounded-full bg-white text-slate-500 text-xs font-bold shadow-2xs">未設定</span>
       </div>
 
       <div id="settings-notice" class="hidden px-3.5 py-2.5 rounded-2xl text-xs font-medium"></div>
+
+      <!-- データバックアップ＆復元カード -->
+      <div class="p-5 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="block text-sm font-extrabold text-slate-900">単語帳バックアップ・復元</span>
+          <span id="storage-persist-badge" class="px-2.5 py-0.5 rounded-full bg-surface text-slate-600 text-[11px] font-extrabold">自動保存ON</span>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          アプリ更新や機種変更でマイ単語帳・履歴が消えないよう、バックアップファイルとして保存・復元できます。
+        </p>
+        <input id="input-import-backup" type="file" accept=".json,application/json" class="hidden" />
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="btn-export-backup"
+            type="button"
+            class="tap-spring py-3 px-3 rounded-full bg-slate-950 hover:bg-slate-800 text-white font-extrabold text-xs shadow-blue-glow flex items-center justify-center gap-1.5"
+          >
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>ファイル保存</span>
+          </button>
+          <button
+            id="btn-import-backup"
+            type="button"
+            class="tap-spring py-3 px-3 rounded-full bg-surface hover:bg-slate-200 text-slate-900 font-extrabold text-xs flex items-center justify-center gap-1.5"
+          >
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>復元する</span>
+          </button>
+        </div>
+      </div>
 
       <!-- GitHub NGSL JSON データソース設定カード -->
       <div class="p-5 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-3">
@@ -1661,8 +1691,94 @@
     }
 
     // ==========================================
-    // 5. ローカルストレージ永続化 & 外部NGSL JSON読込
+    // 5. ローカルストレージ永続化 & 外部NGSL JSON読込 & バックアップ
     // ==========================================
+    async function requestPersistentStorage() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          await navigator.storage.persist();
+        }
+      } catch (_) {}
+    }
+
+    function exportBackupFile() {
+      const payload = {
+        app: 'WordQuiz',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        customBooks: state.customBooks,
+        historyWords: state.historyWords,
+        ngslUrl: getSavedNgslUrl()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      a.href = url;
+      a.download = `wordquiz_backup_${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showSettingsNotice('バックアップファイルを保存しました！');
+    }
+
+    function importBackupFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          let importedBooksCount = 0;
+
+          if (Array.isArray(parsed.customBooks)) {
+            const validBooks = parsed.customBooks.filter(b => b && b.id && Array.isArray(b.words));
+            if (validBooks.length > 0) {
+              const existingMap = new Map(state.customBooks.map(b => [b.id, b]));
+              validBooks.forEach(b => {
+                existingMap.set(b.id, b);
+                importedBooksCount++;
+              });
+              state.customBooks = Array.from(existingMap.values());
+              saveCustomBooks();
+            }
+          } else if (Array.isArray(parsed)) {
+            const words = parsed.map(normalizeWordEntry).filter(Boolean);
+            if (words.length > 0) {
+              state.customBooks.unshift({
+                id: 'book_import_' + Date.now(),
+                name: '復元された単語帳',
+                words
+              });
+              importedBooksCount = 1;
+              saveCustomBooks();
+            }
+          }
+
+          if (Array.isArray(parsed.historyWords)) {
+            const histMap = new Map(state.historyWords.map(w => [w.en.trim().toLowerCase(), w]));
+            parsed.historyWords.forEach(w => {
+              if (w && w.en && w.ja) {
+                histMap.set(w.en.trim().toLowerCase(), w);
+              }
+            });
+            state.historyWords = Array.from(histMap.values());
+            saveHistoryWords();
+          }
+
+          if (typeof parsed.ngslUrl === 'string' && parsed.ngslUrl.trim()) {
+            setSavedNgslUrl(parsed.ngslUrl.trim());
+          }
+
+          renderSettingsView();
+          showSettingsNotice(`復元が完了しました（単語帳 ${importedBooksCount}冊）！`);
+        } catch (err) {
+          showSettingsNotice('バックアップファイルの読み込みに失敗しました', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function loadCustomBooks() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_VOCAB);
@@ -2593,7 +2709,40 @@
       }`;
       box.textContent = msg;
       box.classList.remove('hidden');
-      setTimeout(() => box.classList.add('hidden'), 4500);
+      setTimeout(() => box.classList.add('hidden'), 5500);
+    }
+
+    async function testGeminiApiConnection(apiKey) {
+      const modelsToTry = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-3-flash-preview'];
+      let lastErrMsg = '';
+
+      for (const modelName of modelsToTry) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: 'Reply with OK' }] }],
+              generationConfig: { maxOutputTokens: 5 }
+            })
+          });
+
+          if (res.ok) {
+            return { ok: true, model: modelName };
+          } else {
+            const errBody = await res.json().catch(() => ({}));
+            lastErrMsg = errBody?.error?.message || `HTTP ${res.status}`;
+          }
+        } catch (err) {
+          lastErrMsg = err.message || '通信エラー';
+        }
+      }
+
+      return { ok: false, error: lastErrMsg || '接続に失敗しました' };
     }
 
     // ==========================================
@@ -2990,31 +3139,84 @@
 
       let touchStartX = 0;
       let touchStartY = 0;
+      let currentDeltaX = 0;
+      let isDraggingCard = false;
       let didSwipe = false;
       const fcStage = document.getElementById('flashcard-stage');
+
+      function animateFlashcardTransition(direction) {
+        const total = state.flashcardWords.length;
+        if (total === 0) return;
+
+        const exitX = direction === 'next' ? -130 : 130;
+        const exitRot = direction === 'next' ? -8 : 8;
+        const enterX = direction === 'next' ? 90 : -90;
+        const enterRot = direction === 'next' ? 6 : -6;
+
+        fcStage.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
+        fcStage.style.transform = `translateX(${exitX}px) rotate(${exitRot}deg)`;
+        fcStage.style.opacity = '0';
+
+        setTimeout(() => {
+          state.flashcardFlipped = false;
+          if (direction === 'next') {
+            state.flashcardIndex = (state.flashcardIndex + 1) % total;
+          } else {
+            state.flashcardIndex = (state.flashcardIndex - 1 + total) % total;
+          }
+          renderFlashcard();
+
+          fcStage.style.transition = 'none';
+          fcStage.style.transform = `translateX(${enterX}px) rotate(${enterRot}deg)`;
+          fcStage.style.opacity = '0';
+          void fcStage.offsetWidth;
+
+          fcStage.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+          fcStage.style.transform = 'translateX(0px) rotate(0deg)';
+          fcStage.style.opacity = '1';
+        }, 210);
+      }
+
       fcStage.addEventListener('touchstart', e => {
         if (!e.touches || !e.touches[0]) return;
         touchStartX = e.touches[0].clientX;
         touchStartY = e.touches[0].clientY;
+        currentDeltaX = 0;
+        isDraggingCard = true;
         didSwipe = false;
+        fcStage.style.transition = 'none';
+      }, { passive: true });
+
+      fcStage.addEventListener('touchmove', e => {
+        if (!isDraggingCard || !e.touches || !e.touches[0]) return;
+        const dx = e.touches[0].clientX - touchStartX;
+        const dy = e.touches[0].clientY - touchStartY;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          currentDeltaX = dx;
+          const rotateDeg = Math.max(-10, Math.min(10, dx * 0.045));
+          const opacityVal = Math.max(0.55, 1 - Math.abs(dx) / 420);
+          fcStage.style.transform = `translateX(${dx}px) rotate(${rotateDeg}deg)`;
+          fcStage.style.opacity = String(opacityVal);
+        }
       }, { passive: true });
 
       fcStage.addEventListener('touchend', e => {
-        if (!e.changedTouches || !e.changedTouches[0]) return;
-        const dx = e.changedTouches[0].clientX - touchStartX;
-        const dy = e.changedTouches[0].clientY - touchStartY;
-        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+        if (!isDraggingCard) return;
+        isDraggingCard = false;
+        const dx = e.changedTouches && e.changedTouches[0]
+          ? e.changedTouches[0].clientX - touchStartX
+          : currentDeltaX;
+        const dy = e.changedTouches && e.changedTouches[0]
+          ? e.changedTouches[0].clientY - touchStartY
+          : 0;
+
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) {
           didSwipe = true;
-          const total = state.flashcardWords.length;
-          if (total > 0) {
-            state.flashcardFlipped = false;
-            if (dx < 0) {
-              state.flashcardIndex = (state.flashcardIndex + 1) % total;
-            } else {
-              state.flashcardIndex = (state.flashcardIndex - 1 + total) % total;
-            }
-            renderFlashcard();
-          }
+          animateFlashcardTransition(dx < 0 ? 'next' : 'prev');
+        } else {
+          fcStage.style.transition = 'transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease';
+          fcStage.style.transform = 'translateX(0px) rotate(0deg)';
+          fcStage.style.opacity = '1';
         }
       }, { passive: true });
 
@@ -3028,18 +3230,10 @@
       });
 
       document.getElementById('btn-flashcard-prev').addEventListener('click', () => {
-        const total = state.flashcardWords.length;
-        if (total === 0) return;
-        state.flashcardFlipped = false;
-        state.flashcardIndex = (state.flashcardIndex - 1 + total) % total;
-        renderFlashcard();
+        animateFlashcardTransition('prev');
       });
       document.getElementById('btn-flashcard-next').addEventListener('click', () => {
-        const total = state.flashcardWords.length;
-        if (total === 0) return;
-        state.flashcardFlipped = false;
-        state.flashcardIndex = (state.flashcardIndex + 1) % total;
-        renderFlashcard();
+        animateFlashcardTransition('next');
       });
       document.getElementById('btn-flashcard-shuffle').addEventListener('click', () => {
         if (state.flashcardWords.length === 0) return;
@@ -3065,6 +3259,21 @@
         }
       });
 
+      // バックアップ＆復元ボタン
+      document.getElementById('btn-export-backup').addEventListener('click', () => {
+        exportBackupFile();
+      });
+      document.getElementById('btn-import-backup').addEventListener('click', () => {
+        document.getElementById('input-import-backup').click();
+      });
+      document.getElementById('input-import-backup').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          importBackupFile(file);
+          e.target.value = '';
+        }
+      });
+
       // 設定画面（NGSL JSON読込 & Gemini APIキー保存）
       document.getElementById('btn-save-ngsl-url').addEventListener('click', async () => {
         const urlVal = document.getElementById('input-ngsl-url').value.trim();
@@ -3086,11 +3295,45 @@
         inp.type = inp.type === 'password' ? 'text' : 'password';
       });
 
-      document.getElementById('btn-save-apikey').addEventListener('click', () => {
+      document.getElementById('btn-save-apikey').addEventListener('click', async () => {
         const val = document.getElementById('input-gemini-apikey').value.trim();
         setSavedApiKey(val);
         renderSettingsView();
-        showSettingsNotice(val ? 'Gemini APIキーを保存しました' : 'APIキーを削除しました');
+
+        if (!val) {
+          showSettingsNotice('APIキーを削除しました');
+          return;
+        }
+
+        const btn = document.getElementById('btn-save-apikey');
+        const badge = document.getElementById('apikey-status-badge');
+        const origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>接続テスト中...</span>`;
+        if (badge) {
+          badge.textContent = '接続テスト中...';
+          badge.className = 'px-2.5 py-1 rounded-full bg-amber-50 text-amber-600 text-xs font-extrabold shadow-2xs';
+        }
+        if (window.lucide) lucide.createIcons();
+
+        const testResult = await testGeminiApiConnection(val);
+
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+
+        if (testResult.ok) {
+          if (badge) {
+            badge.textContent = '接続OK';
+            badge.className = 'px-2.5 py-1 rounded-full bg-mint-50 text-mint-600 text-xs font-extrabold shadow-2xs';
+          }
+          showSettingsNotice(`APIキーを保存し、接続テストに成功しました！（${testResult.model}）`);
+        } else {
+          if (badge) {
+            badge.textContent = '接続エラー';
+            badge.className = 'px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-extrabold shadow-2xs';
+          }
+          showSettingsNotice(`キーは保存しましたが接続テストに失敗しました: ${testResult.error}`, true);
+        }
       });
 
       window.addEventListener('resize', syncAllSlidingPills);
@@ -3100,6 +3343,7 @@
     // 15. 起動処理
     // ==========================================
     (function init() {
+      requestPersistentStorage();
       setupAppIconAndManifest();
       loadCustomBooks();
       loadHistoryWords();
