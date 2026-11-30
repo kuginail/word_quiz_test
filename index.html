@@ -165,6 +165,9 @@
       z-index: 0;
       pointer-events: none;
     }
+    .sliding-pill-bg.is-dragging {
+      transition: none;
+    }
     .sliding-pill-track > button {
       position: relative;
       z-index: 2;
@@ -369,8 +372,11 @@
 
         <!-- 出題モード -->
         <div class="relative z-10 p-4 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-2.5">
-          <span class="block px-0.5 text-sm sm:text-base font-extrabold text-slate-700">出題モード</span>
-          <div id="mode-pill-track" class="sliding-pill-track grid grid-cols-4 gap-1 bg-[#F1F3F5] p-1 rounded-2xl">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-sm sm:text-base font-extrabold text-slate-700">出題モード</span>
+            <span class="text-[11px] font-bold text-slate-400">タップ・スライドで選択</span>
+          </div>
+          <div id="mode-pill-track" class="sliding-pill-track grid grid-cols-4 gap-1 bg-[#F1F3F5] p-1 rounded-2xl touch-none select-none cursor-pointer">
             <div id="mode-pill-bg" class="sliding-pill-bg bg-white shadow-[0_2px_8px_rgba(15,23,42,0.08)]"></div>
             <button type="button" data-mode="en-ja" class="mode-btn tap-spring py-2.5 px-1 rounded-xl text-center transition-colors duration-200 flex items-center justify-center text-slate-950">
               <span class="text-xs sm:text-sm font-extrabold whitespace-nowrap">英 → 日</span>
@@ -828,51 +834,33 @@
       </div>
 
       <!-- バイブレーション（触覚フィードバック）設定カード -->
-      <div class="p-5 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
-        <div class="min-w-0 space-y-0.5">
-          <span class="block text-sm font-extrabold text-slate-900">バイブレーション</span>
-          <p class="text-[11px] text-slate-500 leading-relaxed">
-            スライダー操作や正解・不正解時に振動でフィードバックします
-          </p>
-        </div>
-        <button
-          id="btn-toggle-haptics"
-          type="button"
-          role="switch"
-          aria-checked="true"
-          aria-label="バイブレーションのオン・オフ"
-          class="tap-spring relative w-12 h-7 rounded-full bg-mint-500 transition-colors duration-200 shrink-0 p-0.5"
-        >
-          <span id="haptics-switch-knob" class="block w-6 h-6 rounded-full bg-white shadow-sm transition-transform duration-200 translate-x-5"></span>
-        </button>
-      </div>
-
-      <!-- データバックアップ＆復元カード -->
       <div class="p-5 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <span class="block text-sm font-extrabold text-slate-900">単語帳バックアップ・復元</span>
-          <span id="storage-persist-badge" class="px-2.5 py-0.5 rounded-full bg-surface text-slate-600 text-[11px] font-extrabold">自動保存ON</span>
-        </div>
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          アプリ更新や機種変更でマイ単語帳・履歴が消えないよう、バックアップファイルとして保存・復元できます。
-        </p>
-        <input id="input-import-backup" type="file" accept=".json,application/json" class="hidden" />
-        <div class="grid grid-cols-2 gap-2">
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0 space-y-0.5">
+            <span class="block text-sm font-extrabold text-slate-900">バイブレーション</span>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              スライダー操作や正解・不正解時に振動でフィードバックします
+            </p>
+          </div>
           <button
-            id="btn-export-backup"
+            id="btn-toggle-haptics"
             type="button"
-            class="tap-spring py-3 px-3 rounded-full bg-slate-950 hover:bg-slate-800 text-white font-extrabold text-xs shadow-blue-glow flex items-center justify-center gap-1.5"
+            role="switch"
+            aria-checked="true"
+            aria-label="バイブレーションのオン・オフ"
+            class="tap-spring relative w-12 h-7 rounded-full bg-mint-500 transition-colors duration-200 shrink-0 p-0.5"
           >
-            <i data-lucide="download" class="w-3.5 h-3.5"></i>
-            <span>ファイル保存</span>
+            <span id="haptics-switch-knob" class="block w-6 h-6 rounded-full bg-white shadow-sm transition-transform duration-200 translate-x-5"></span>
           </button>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+          <span class="text-[11px] text-slate-400">※iPhoneは「システムの触覚」ONで動作</span>
           <button
-            id="btn-import-backup"
+            id="btn-test-haptics"
             type="button"
-            class="tap-spring py-3 px-3 rounded-full bg-surface hover:bg-slate-200 text-slate-900 font-extrabold text-xs flex items-center justify-center gap-1.5"
+            class="tap-spring px-3 py-1.5 rounded-full bg-surface hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold shrink-0"
           >
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-            <span>復元する</span>
+            振動テスト
           </button>
         </div>
       </div>
@@ -1132,8 +1120,8 @@
 
   </main>
 
-  <!-- iOS Safari 向け触覚フィードバック（Taptic Engine）用トリガー -->
-  <div class="fixed -left-[9999px] -top-[9999px] opacity-0 pointer-events-none" aria-hidden="true">
+  <!-- iOS Safari 向け触覚フィードバック（Taptic Engine）用トリガー（ビューポート内配置で確実に発火） -->
+  <div class="fixed bottom-0 left-0 w-px h-px opacity-[0.01] overflow-hidden z-[-1]" aria-hidden="true">
     <input id="ios-haptic-input" type="checkbox" switch />
     <label id="ios-haptic-label" for="ios-haptic-input"></label>
   </div>
@@ -1791,24 +1779,37 @@
     }
 
     // Android（Vibration API）& iOS Safari（switch要素によるTaptic Engine）両対応の触覚フィードバック
+    function fireIosSwitchHaptic() {
+      const iosLabel = document.getElementById('ios-haptic-label');
+      const iosInput = document.getElementById('ios-haptic-input');
+      if (iosLabel) {
+        iosLabel.click();
+      } else if (iosInput) {
+        iosInput.click();
+      }
+    }
+
     function triggerHaptic(type = 'light') {
       if (!state.hapticsEnabled) return;
       try {
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
           const patterns = {
-            tick: 8,
-            light: 12,
-            medium: 20,
-            success: [18, 40, 28],
-            error: [45, 35, 65],
-            celebrate: [24, 45, 24, 45, 60]
+            tick: 15,
+            light: 20,
+            medium: 32,
+            success: [25, 45, 38],
+            error: [55, 40, 80],
+            celebrate: [30, 50, 30, 50, 75]
           };
-          navigator.vibrate(patterns[type] || 12);
-          return;
+          const ok = navigator.vibrate(patterns[type] || 20);
+          if (ok) return;
         }
-        const iosLabel = document.getElementById('ios-haptic-label');
-        if (iosLabel) {
-          iosLabel.click();
+        fireIosSwitchHaptic();
+        if (type === 'success' || type === 'error') {
+          setTimeout(() => fireIosSwitchHaptic(), 90);
+        } else if (type === 'celebrate') {
+          setTimeout(() => fireIosSwitchHaptic(), 85);
+          setTimeout(() => fireIosSwitchHaptic(), 170);
         }
       } catch (_) {}
     }
@@ -3667,20 +3668,91 @@
         }
       });
 
-      // 出題モード切り替え
-      document.querySelectorAll('.mode-btn').forEach(btn => {
+      // 出題モード切り替え（タップ & 指のスライド操作両対応）
+      const modeTrack = document.getElementById('mode-pill-track');
+      const modePill = document.getElementById('mode-pill-bg');
+      const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
+
+      function applySelectedMode(nextMode, withHaptic = false) {
+        if (!nextMode) return;
+        const changed = state.mode !== nextMode;
+        state.mode = nextMode;
+        modeBtns.forEach(b => {
+          const active = b.dataset.mode === state.mode;
+          b.classList.toggle('text-slate-950', active);
+          b.classList.toggle('text-slate-500', !active);
+          b.classList.toggle('hover:text-slate-800', !active);
+        });
+        if (withHaptic && changed) {
+          triggerHaptic('tick');
+        }
+      }
+
+      modeBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-          if (state.mode !== btn.dataset.mode) triggerHaptic('light');
-          state.mode = btn.dataset.mode;
-          document.querySelectorAll('.mode-btn').forEach(b => {
-            const active = b.dataset.mode === state.mode;
-            b.classList.toggle('text-slate-950', active);
-            b.classList.toggle('text-slate-500', !active);
-            b.classList.toggle('hover:text-slate-800', !active);
-          });
+          applySelectedMode(btn.dataset.mode, true);
           syncAllSlidingPills();
         });
       });
+
+      if (modeTrack && modePill && modeBtns.length > 0) {
+        let isModeDragging = false;
+        let modeDragMoved = false;
+        let modeStartX = 0;
+
+        function updateModeByPointer(clientX) {
+          const trackRect = modeTrack.getBoundingClientRect();
+          const padding = 4;
+          const innerLeft = trackRect.left + padding;
+          const innerWidth = Math.max(1, trackRect.width - padding * 2);
+          const clampedX = Math.max(innerLeft, Math.min(innerLeft + innerWidth, clientX));
+          const ratio = (clampedX - innerLeft) / innerWidth;
+          const idx = Math.min(modeBtns.length - 1, Math.max(0, Math.floor(ratio * modeBtns.length)));
+          const targetBtn = modeBtns[idx];
+
+          if (targetBtn) {
+            applySelectedMode(targetBtn.dataset.mode, true);
+            const btnWidth = targetBtn.getBoundingClientRect().width;
+            const maxOffset = Math.max(0, innerWidth - btnWidth);
+            const desiredOffset = padding + Math.max(0, Math.min(maxOffset, (clampedX - innerLeft) - btnWidth / 2));
+            modePill.style.width = `${btnWidth}px`;
+            modePill.style.transform = `translate(${desiredOffset}px, ${padding}px)`;
+          }
+        }
+
+        modeTrack.addEventListener('pointerdown', e => {
+          isModeDragging = true;
+          modeDragMoved = false;
+          modeStartX = e.clientX;
+          modeTrack.setPointerCapture(e.pointerId);
+        });
+
+        modeTrack.addEventListener('pointermove', e => {
+          if (!isModeDragging) return;
+          if (!modeDragMoved && Math.abs(e.clientX - modeStartX) > 6) {
+            modeDragMoved = true;
+            modePill.classList.add('is-dragging');
+          }
+          if (modeDragMoved) {
+            updateModeByPointer(e.clientX);
+          }
+        });
+
+        const endModeDrag = e => {
+          if (!isModeDragging) return;
+          isModeDragging = false;
+          modePill.classList.remove('is-dragging');
+          if (e && e.pointerId !== undefined && modeTrack.hasPointerCapture(e.pointerId)) {
+            modeTrack.releasePointerCapture(e.pointerId);
+          }
+          if (modeDragMoved) {
+            syncAllSlidingPills();
+          }
+        };
+
+        modeTrack.addEventListener('pointerup', endModeDrag);
+        modeTrack.addEventListener('pointercancel', endModeDrag);
+      }
 
       // 汎用ボリューム風ピルスライダーバインド関数
       function bindPillSlider({ sliderEl, pillSliderEl, pillFillEl, min, max, initialVal, onValueChange }) {
@@ -4114,13 +4186,23 @@
         if (exampleEn) speakEnglish(exampleEn);
       });
 
-      // 設定画面：バイブレーション切替
+      // 設定画面：バイブレーション切替 & 振動テスト
       const hapticsToggleBtn = document.getElementById('btn-toggle-haptics');
       if (hapticsToggleBtn) {
         hapticsToggleBtn.addEventListener('click', () => {
           saveHapticsSetting(!state.hapticsEnabled);
           renderSettingsView();
           if (state.hapticsEnabled) triggerHaptic('medium');
+        });
+      }
+      const hapticsTestBtn = document.getElementById('btn-test-haptics');
+      if (hapticsTestBtn) {
+        hapticsTestBtn.addEventListener('click', () => {
+          if (!state.hapticsEnabled) {
+            saveHapticsSetting(true);
+            renderSettingsView();
+          }
+          triggerHaptic('success');
         });
       }
 
@@ -4146,17 +4228,23 @@
         }
       });
 
-      // 設定画面：バックアップ保存・復元
-      document.getElementById('btn-export-backup').addEventListener('click', () => exportBackupFile());
+      // 設定画面：バックアップ保存・復元（要素が存在する場合のみ登録）
+      const exportBtn = document.getElementById('btn-export-backup');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => exportBackupFile());
+      }
       const importInput = document.getElementById('input-import-backup');
-      document.getElementById('btn-import-backup').addEventListener('click', () => {
-        importInput.value = '';
-        importInput.click();
-      });
-      importInput.addEventListener('change', e => {
-        const file = e.target.files && e.target.files[0];
-        if (file) importBackupFile(file);
-      });
+      const importBtn = document.getElementById('btn-import-backup');
+      if (importBtn && importInput) {
+        importBtn.addEventListener('click', () => {
+          importInput.value = '';
+          importInput.click();
+        });
+        importInput.addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (file) importBackupFile(file);
+        });
+      }
 
       // 設定画面：NGSL JSON URL 読込
       document.getElementById('btn-save-ngsl-url').addEventListener('click', async () => {
