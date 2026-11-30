@@ -295,7 +295,7 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
                 <span class="w-1.5 h-1.5 rounded-full bg-slate-900/20"></span>
               </div>
-              <div id="level-pill-fill" class="relative z-20 h-full rounded-full bg-mint-500 flex items-center justify-end p-1 transition-[width] duration-75" style="width: 44px; min-width: 44px;">
+              <div id="level-pill-fill" class="relative z-20 h-full rounded-full bg-mint-500 flex items-center justify-end p-1 transition-[width,background-color] duration-150" style="width: 44px; min-width: 44px;">
                 <div class="w-8 h-full rounded-full bg-white shadow-[0_2px_6px_rgba(15,23,42,0.18)] shrink-0"></div>
               </div>
               <input
@@ -309,11 +309,11 @@
               />
             </div>
             <div class="relative h-4 mx-[22px] text-xs font-bold text-slate-500 select-none whitespace-nowrap">
-              <span class="absolute left-0 -translate-x-1/2 whitespace-nowrap">中3</span>
-              <span class="absolute left-1/4 -translate-x-1/2 whitespace-nowrap">高1</span>
-              <span class="absolute left-2/4 -translate-x-1/2 whitespace-nowrap">高2</span>
-              <span class="absolute left-3/4 -translate-x-1/2 whitespace-nowrap">高3</span>
-              <span class="absolute left-full -translate-x-1/2 whitespace-nowrap">大学</span>
+              <span data-level-tick="1" class="absolute left-0 -translate-x-1/2 whitespace-nowrap transition-colors duration-150 text-mint-600 font-extrabold">中3</span>
+              <span data-level-tick="2" class="absolute left-1/4 -translate-x-1/2 whitespace-nowrap transition-colors duration-150">高1</span>
+              <span data-level-tick="3" class="absolute left-2/4 -translate-x-1/2 whitespace-nowrap transition-colors duration-150">高2</span>
+              <span data-level-tick="4" class="absolute left-3/4 -translate-x-1/2 whitespace-nowrap transition-colors duration-150">高3</span>
+              <span data-level-tick="5" class="absolute left-full -translate-x-1/2 whitespace-nowrap transition-colors duration-150">大学</span>
             </div>
           </div>
         </div>
@@ -1644,6 +1644,66 @@
     const STORAGE_KEY_HAPTICS = 'word_quiz_haptics_v1';
     const DEFAULT_NGSL_JSON_URL = './ngsl.json';
 
+    const LEVEL_THEMES = {
+      1: {
+        badgeBg: 'bg-mint-50',
+        badgeText: 'text-mint-600',
+        fillBg: 'bg-mint-500',
+        tickText: 'text-mint-600'
+      },
+      2: {
+        badgeBg: 'bg-sky-50',
+        badgeText: 'text-sky-600',
+        fillBg: 'bg-sky-500',
+        tickText: 'text-sky-600'
+      },
+      3: {
+        badgeBg: 'bg-indigo-50',
+        badgeText: 'text-indigo-600',
+        fillBg: 'bg-indigo-500',
+        tickText: 'text-indigo-600'
+      },
+      4: {
+        badgeBg: 'bg-amber-50',
+        badgeText: 'text-amber-600',
+        fillBg: 'bg-amber-500',
+        tickText: 'text-amber-600'
+      },
+      5: {
+        badgeBg: 'bg-rose-50',
+        badgeText: 'text-rose-600',
+        fillBg: 'bg-rose-500',
+        tickText: 'text-rose-600'
+      }
+    };
+
+    function applyLevelTheme(level) {
+      const theme = LEVEL_THEMES[level] || LEVEL_THEMES[1];
+      const allBadgeClasses = Object.values(LEVEL_THEMES).flatMap(t => [t.badgeBg, t.badgeText]);
+      const allFillClasses = Object.values(LEVEL_THEMES).map(t => t.fillBg);
+      const allTickClasses = Object.values(LEVEL_THEMES).map(t => t.tickText);
+
+      const labelEl = document.getElementById('level-label');
+      if (labelEl) {
+        labelEl.classList.remove(...allBadgeClasses);
+        labelEl.classList.add(theme.badgeBg, theme.badgeText);
+      }
+
+      const fillEl = document.getElementById('level-pill-fill');
+      if (fillEl) {
+        fillEl.classList.remove(...allFillClasses);
+        fillEl.classList.add(theme.fillBg);
+      }
+
+      document.querySelectorAll('[data-level-tick]').forEach(tickEl => {
+        const isCurrent = Number(tickEl.dataset.levelTick) === Number(level);
+        tickEl.classList.remove(...allTickClasses, 'font-extrabold');
+        if (isCurrent) {
+          tickEl.classList.add(theme.tickText, 'font-extrabold');
+        }
+      });
+    }
+
     // ==========================================
     // 2. アプリ状態管理
     // ==========================================
@@ -2615,7 +2675,17 @@
       state.answered = false;
       state.resultFilter = 'all';
 
-      document.getElementById('quiz-badge').textContent = badge;
+      const quizBadgeEl = document.getElementById('quiz-badge');
+      quizBadgeEl.textContent = badge;
+      const allQuizBadgeClasses = Object.values(LEVEL_THEMES).flatMap(t => [t.badgeBg, t.badgeText]);
+      quizBadgeEl.classList.remove(...allQuizBadgeClasses, 'bg-white', 'text-slate-900');
+      if (!sourceList && state.quizTab === 'study') {
+        const theme = LEVEL_THEMES[state.level] || LEVEL_THEMES[1];
+        quizBadgeEl.classList.add(theme.badgeBg, theme.badgeText);
+      } else {
+        quizBadgeEl.classList.add('bg-white', 'text-slate-900');
+      }
+
       showView('quiz');
       renderCurrentQuestion();
     }
@@ -3571,6 +3641,7 @@
           const lvlObj = WORD_DATA[val] || WORD_DATA[1];
           const labelEl = document.getElementById('level-label');
           if (labelEl) labelEl.textContent = lvlObj.name;
+          applyLevelTheme(val);
         }
       });
 
