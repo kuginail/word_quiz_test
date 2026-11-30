@@ -10,6 +10,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="WordQuiz" />
   <meta name="theme-color" content="#ffffff" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" />
   <link id="favicon-link" rel="icon" type="image/png" />
   <link id="pwa-manifest-link" rel="manifest" />
@@ -250,6 +253,22 @@
 
   <!-- アプリコンテナ -->
   <main class="w-full max-w-[420px] bg-[#F4F5F6] sm:rounded-[38px] sm:border-[6px] sm:border-white sm:shadow-[0_24px_60px_-15px_rgba(15,23,42,0.12)] h-[100dvh] sm:h-[780px] flex flex-col overflow-hidden relative">
+
+    <!-- 新バージョン通知トースト（ホーム画面PWA強制更新用） -->
+    <div id="app-update-banner" class="hidden absolute top-3 left-4 right-4 z-50 px-3.5 py-2.5 rounded-2xl bg-slate-950/95 backdrop-blur-md text-white shadow-blue-glow flex items-center justify-between gap-2 animate-pop-in">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-mint-500 shrink-0 animate-pulse"></span>
+        <span class="text-xs font-extrabold truncate">新しいバージョンがあります</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-banner-force-update" type="button" class="tap-spring px-3 py-1 rounded-full bg-mint-500 hover:bg-mint-600 text-white text-[11px] font-extrabold">
+          更新する
+        </button>
+        <button id="btn-banner-dismiss-update" type="button" aria-label="閉じる" class="tap-spring w-6 h-6 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
 
     <!-- 満点（100%）紙吹雪エフェクト用キャンバス -->
     <canvas id="confetti-canvas" class="hidden pointer-events-none absolute inset-0 z-50 w-full h-full"></canvas>
@@ -788,6 +807,25 @@
       </div>
 
       <div id="settings-notice" class="hidden px-3.5 py-2.5 rounded-2xl text-xs font-medium"></div>
+
+      <!-- アプリ強制更新（キャッシュクリア再読み込み）カード -->
+      <div class="p-5 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="block text-sm font-extrabold text-slate-900">アプリ更新</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-mint-50 text-mint-600 text-[11px] font-extrabold">データ保持対応</span>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          ホーム画面から開いた際に最新の内容が反映されない場合、マイ単語帳や履歴を消さずに強制再読み込みできます。
+        </p>
+        <button
+          id="btn-force-app-update"
+          type="button"
+          class="tap-spring w-full py-3 px-4 rounded-full bg-slate-950 hover:bg-slate-800 text-white font-extrabold text-xs shadow-blue-glow flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>アプリを最新に更新（強制リロード）</span>
+        </button>
+      </div>
 
       <!-- バイブレーション（触覚フィードバック）設定カード -->
       <div class="p-5 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] flex items-center justify-between gap-3">
@@ -2125,6 +2163,90 @@
     // ==========================================
     // 5. ローカルストレージ永続化 & 外部NGSL JSON読込 & バックアップ
     // ==========================================
+    const initialScriptFingerprint = Array.from(document.scripts)
+      .map(s => s.textContent || '')
+      .join('')
+      .trim();
+
+    function extractScriptFingerprintFromHtml(htmlText) {
+      const matches = [];
+      const regex = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+      let m;
+      while ((m = regex.exec(htmlText)) !== null) {
+        matches.push(m[1] || '');
+      }
+      return matches.join('').trim();
+    }
+
+    async function checkForAppUpdate() {
+      try {
+        const checkUrl = `${window.location.pathname}?_update_chk=${Date.now()}`;
+        const res = await fetch(checkUrl, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+        });
+        if (!res.ok) return false;
+        const htmlText = await res.text();
+        const latestFingerprint = extractScriptFingerprintFromHtml(htmlText);
+        if (latestFingerprint && initialScriptFingerprint && latestFingerprint !== initialScriptFingerprint) {
+          const banner = document.getElementById('app-update-banner');
+          if (banner) {
+            banner.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+          }
+          return true;
+        }
+        return false;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function forceAppUpdate() {
+      triggerHaptic('medium');
+      const btn = document.getElementById('btn-force-app-update');
+      const originalHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>最新版を確認中...</span>';
+        if (window.lucide) lucide.createIcons();
+      }
+
+      try {
+        // オフライン時の真っ白画面を防ぐため先に通信と最新HTML取得を確認
+        const probeUrl = `${window.location.pathname}?_force=${Date.now()}`;
+        const res = await fetch(probeUrl, {
+          cache: 'no-store',
+          headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        // Service Worker / Cache Storage が存在する場合は削除（localStorageは一切消さない）
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+        if ('caches' in window) {
+          const keys = await window.caches.keys();
+          await Promise.all(keys.map(k => window.caches.delete(k)));
+        }
+
+        // URLにキャッシュバスターパラメータを付与して新規遷移として強制再読み込み
+        const nextUrl = new URL(window.location.href);
+        nextUrl.searchParams.set('v', String(Date.now()));
+        window.location.replace(nextUrl.toString());
+      } catch (_) {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+          if (window.lucide) lucide.createIcons();
+        }
+        showSettingsNotice('更新に失敗しました（通信環境を確認してください）', true);
+      }
+    }
+
     async function requestPersistentStorage() {
       try {
         if (navigator.storage && navigator.storage.persist) {
@@ -4002,6 +4124,28 @@
         });
       }
 
+      // アプリ強制更新ボタン & 更新通知バナー
+      const forceUpdateBtn = document.getElementById('btn-force-app-update');
+      if (forceUpdateBtn) {
+        forceUpdateBtn.addEventListener('click', () => forceAppUpdate());
+      }
+      const bannerUpdateBtn = document.getElementById('btn-banner-force-update');
+      if (bannerUpdateBtn) {
+        bannerUpdateBtn.addEventListener('click', () => forceAppUpdate());
+      }
+      const bannerDismissBtn = document.getElementById('btn-banner-dismiss-update');
+      if (bannerDismissBtn) {
+        bannerDismissBtn.addEventListener('click', () => {
+          const banner = document.getElementById('app-update-banner');
+          if (banner) banner.classList.add('hidden');
+        });
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkForAppUpdate();
+        }
+      });
+
       // 設定画面：バックアップ保存・復元
       document.getElementById('btn-export-backup').addEventListener('click', () => exportBackupFile());
       const importInput = document.getElementById('input-import-backup');
@@ -4080,6 +4224,7 @@
       bindEvents();
       showView('setup');
       await loadExternalNgslData();
+      checkForAppUpdate();
       if (window.lucide) lucide.createIcons();
     }
 
