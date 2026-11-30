@@ -833,38 +833,6 @@
         </button>
       </div>
 
-      <!-- バイブレーション（触覚フィードバック）設定カード -->
-      <div class="p-5 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-3">
-        <div class="flex items-center justify-between gap-3">
-          <div class="min-w-0 space-y-0.5">
-            <span class="block text-sm font-extrabold text-slate-900">バイブレーション</span>
-            <p class="text-[11px] text-slate-500 leading-relaxed">
-              スライダー操作や正解・不正解時に振動でフィードバックします
-            </p>
-          </div>
-          <button
-            id="btn-toggle-haptics"
-            type="button"
-            role="switch"
-            aria-checked="true"
-            aria-label="バイブレーションのオン・オフ"
-            class="tap-spring relative w-12 h-7 rounded-full bg-mint-500 transition-colors duration-200 shrink-0 p-0.5"
-          >
-            <span id="haptics-switch-knob" class="block w-6 h-6 rounded-full bg-white shadow-sm transition-transform duration-200 translate-x-5"></span>
-          </button>
-        </div>
-        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
-          <span class="text-[11px] text-slate-400">※iPhoneは「システムの触覚」ONで動作</span>
-          <button
-            id="btn-test-haptics"
-            type="button"
-            class="tap-spring px-3 py-1.5 rounded-full bg-surface hover:bg-slate-200 text-slate-800 text-[11px] font-extrabold shrink-0"
-          >
-            振動テスト
-          </button>
-        </div>
-      </div>
-
       <!-- GitHub NGSL JSON データソース設定カード -->
       <div class="p-5 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-3">
         <div class="flex items-center justify-between gap-2">
@@ -1119,12 +1087,6 @@
     </div>
 
   </main>
-
-  <!-- iOS Safari 向け触覚フィードバック（Taptic Engine）用トリガー（ビューポート内配置で確実に発火） -->
-  <div class="fixed bottom-0 left-0 w-px h-px opacity-[0.01] overflow-hidden z-[-1]" aria-hidden="true">
-    <input id="ios-haptic-input" type="checkbox" switch />
-    <label id="ios-haptic-label" for="ios-haptic-input"></label>
-  </div>
 
   <script>
     // ==========================================
@@ -1667,7 +1629,6 @@
     const STORAGE_KEY_HISTORY = 'word_quiz_history_v1';
     const STORAGE_KEY_API = 'word_quiz_gemini_apikey_v1';
     const STORAGE_KEY_NGSL_URL = 'word_quiz_ngsl_url_v1';
-    const STORAGE_KEY_HAPTICS = 'word_quiz_haptics_v1';
     const DEFAULT_NGSL_JSON_URL = './ngsl.json';
 
     const LEVEL_THEMES = {
@@ -1739,7 +1700,6 @@
       level: 1,
       mode: 'en-ja', // 'en-ja' | 'ja-en' | 'listen-ja' | 'random'
       questionCount: 10,
-      hapticsEnabled: true,
       selectedWordbookId: '',
       customBooks: [],
       activeBookId: '',
@@ -1760,60 +1720,8 @@
     };
 
     // ==========================================
-    // 3. ユーティリティ（シャッフル・バイブレーション・ネイティブ英語音声再生・効果音・紙吹雪）
+    // 3. ユーティリティ（シャッフル・ネイティブ英語音声再生・効果音・紙吹雪）
     // ==========================================
-    function loadHapticsSetting() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY_HAPTICS);
-        state.hapticsEnabled = saved === null ? true : saved === '1';
-      } catch (_) {
-        state.hapticsEnabled = true;
-      }
-    }
-
-    function saveHapticsSetting(enabled) {
-      state.hapticsEnabled = Boolean(enabled);
-      try {
-        localStorage.setItem(STORAGE_KEY_HAPTICS, state.hapticsEnabled ? '1' : '0');
-      } catch (_) {}
-    }
-
-    // Android（Vibration API）& iOS Safari（switch要素によるTaptic Engine）両対応の触覚フィードバック
-    function fireIosSwitchHaptic() {
-      const iosLabel = document.getElementById('ios-haptic-label');
-      const iosInput = document.getElementById('ios-haptic-input');
-      if (iosLabel) {
-        iosLabel.click();
-      } else if (iosInput) {
-        iosInput.click();
-      }
-    }
-
-    function triggerHaptic(type = 'light') {
-      if (!state.hapticsEnabled) return;
-      try {
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          const patterns = {
-            tick: 15,
-            light: 20,
-            medium: 32,
-            success: [25, 45, 38],
-            error: [55, 40, 80],
-            celebrate: [30, 50, 30, 50, 75]
-          };
-          const ok = navigator.vibrate(patterns[type] || 20);
-          if (ok) return;
-        }
-        fireIosSwitchHaptic();
-        if (type === 'success' || type === 'error') {
-          setTimeout(() => fireIosSwitchHaptic(), 90);
-        } else if (type === 'celebrate') {
-          setTimeout(() => fireIosSwitchHaptic(), 85);
-          setTimeout(() => fireIosSwitchHaptic(), 170);
-        }
-      } catch (_) {}
-    }
-
     function shuffle(array) {
       const arr = [...array];
       for (let i = arr.length - 1; i > 0; i--) {
@@ -2204,7 +2112,6 @@
     }
 
     async function forceAppUpdate() {
-      triggerHaptic('medium');
       const btn = document.getElementById('btn-force-app-update');
       const originalHtml = btn ? btn.innerHTML : '';
       if (btn) {
@@ -2895,7 +2802,6 @@
 
       recordQuizHistory(q.word, isCorrect);
       playFeedbackTone(isCorrect);
-      triggerHaptic(isCorrect ? 'success' : 'error');
 
       if (q.dir === 'listen-ja') {
         document.getElementById('quiz-question').classList.remove('hidden');
@@ -2981,7 +2887,6 @@
       renderResultList();
 
       if (rate === 100 && total > 0) {
-        triggerHaptic('celebrate');
         launchConfetti();
       }
     }
@@ -3245,7 +3150,6 @@
       if (!backdrop || !panel || !wordObj) return;
 
       activeHistorySheetWord = wordObj;
-      triggerHaptic('light');
 
       const wrongCount = wordObj.wrongCount || 0;
       const seenCount = wordObj.seenCount || 1;
@@ -3370,16 +3274,6 @@
     // 12. 設定画面（APIキー & NGSL JSON）
     // ==========================================
     function renderSettingsView() {
-      const hapticsBtn = document.getElementById('btn-toggle-haptics');
-      const hapticsKnob = document.getElementById('haptics-switch-knob');
-      if (hapticsBtn && hapticsKnob) {
-        hapticsBtn.setAttribute('aria-checked', String(state.hapticsEnabled));
-        hapticsBtn.classList.toggle('bg-mint-500', state.hapticsEnabled);
-        hapticsBtn.classList.toggle('bg-slate-200', !state.hapticsEnabled);
-        hapticsKnob.classList.toggle('translate-x-5', state.hapticsEnabled);
-        hapticsKnob.classList.toggle('translate-x-0', !state.hapticsEnabled);
-      }
-
       const apiInput = document.getElementById('input-gemini-apikey');
       const apiBadge = document.getElementById('apikey-status-badge');
       const savedKey = getSavedApiKey();
@@ -3627,7 +3521,6 @@
         btn.addEventListener('click', () => {
           const target = btn.dataset.nav;
           if (target) {
-            triggerHaptic('light');
             showView(target);
           }
         });
@@ -3637,7 +3530,6 @@
       const fabBtn = document.getElementById('btn-fab-add-photo');
       if (fabBtn) {
         fabBtn.addEventListener('click', () => {
-          triggerHaptic('light');
           if (!state.activeBookId && state.customBooks.length > 0) {
             state.activeBookId = state.customBooks[0].id;
           }
@@ -3648,7 +3540,6 @@
       // クイズタブ切り替え（勉強クイズ / 単語帳クイズ）
       document.querySelectorAll('.quiz-tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (state.quizTab !== btn.dataset.qtab) triggerHaptic('light');
           switchQuizTab(btn.dataset.qtab);
         });
       });
@@ -3673,9 +3564,8 @@
       const modePill = document.getElementById('mode-pill-bg');
       const modeBtns = Array.from(document.querySelectorAll('.mode-btn'));
 
-      function applySelectedMode(nextMode, withHaptic = false) {
+      function applySelectedMode(nextMode) {
         if (!nextMode) return;
-        const changed = state.mode !== nextMode;
         state.mode = nextMode;
         modeBtns.forEach(b => {
           const active = b.dataset.mode === state.mode;
@@ -3683,14 +3573,11 @@
           b.classList.toggle('text-slate-500', !active);
           b.classList.toggle('hover:text-slate-800', !active);
         });
-        if (withHaptic && changed) {
-          triggerHaptic('tick');
-        }
       }
 
       modeBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-          applySelectedMode(btn.dataset.mode, true);
+          applySelectedMode(btn.dataset.mode);
           syncAllSlidingPills();
         });
       });
@@ -3711,7 +3598,7 @@
           const targetBtn = modeBtns[idx];
 
           if (targetBtn) {
-            applySelectedMode(targetBtn.dataset.mode, true);
+            applySelectedMode(targetBtn.dataset.mode);
             const btnWidth = targetBtn.getBoundingClientRect().width;
             const maxOffset = Math.max(0, innerWidth - btnWidth);
             const desiredOffset = padding + Math.max(0, Math.min(maxOffset, (clampedX - innerLeft) - btnWidth / 2));
@@ -3758,9 +3645,8 @@
       function bindPillSlider({ sliderEl, pillSliderEl, pillFillEl, min, max, initialVal, onValueChange }) {
         let currentVal = initialVal;
 
-        function updateUI(val, fromUser = false) {
+        function updateUI(val) {
           const clamped = Math.max(min, Math.min(max, Math.round(val)));
-          const changed = clamped !== currentVal;
           currentVal = clamped;
           sliderEl.value = String(clamped);
           pillSliderEl.setAttribute('aria-valuenow', String(clamped));
@@ -3772,10 +3658,6 @@
           const fillPx = minPillWidth + (innerTrack - minPillWidth) * ratio;
           pillFillEl.style.width = `${fillPx}px`;
 
-          if (fromUser && changed) {
-            triggerHaptic('tick');
-          }
-
           onValueChange(clamped);
         }
 
@@ -3786,7 +3668,7 @@
           const innerWidth = Math.max(1, rect.width - 8 - minPillWidth);
           const ratio = Math.max(0, Math.min(1, (clientX - innerLeft) / innerWidth));
           const rawVal = min + ratio * (max - min);
-          updateUI(rawVal, true);
+          updateUI(rawVal);
         }
 
         let isDragging = false;
@@ -3812,15 +3694,15 @@
         pillSliderEl.addEventListener('keydown', e => {
           if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
             e.preventDefault();
-            updateUI(currentVal - 1, true);
+            updateUI(currentVal - 1);
           } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
             e.preventDefault();
-            updateUI(currentVal + 1, true);
+            updateUI(currentVal + 1);
           }
         });
 
-        updateUI(initialVal, false);
-        return () => updateUI(currentVal, false);
+        updateUI(initialVal);
+        return () => updateUI(currentVal);
       }
 
       const syncLevelSlider = bindPillSlider({
@@ -3860,16 +3742,10 @@
       };
 
       // スタート・終了・次へ・もう一度・設定へ
-      document.getElementById('btn-start').addEventListener('click', () => {
-        triggerHaptic('medium');
-        startQuiz();
-      });
+      document.getElementById('btn-start').addEventListener('click', () => startQuiz());
       document.getElementById('btn-quit').addEventListener('click', () => showView('setup'));
       document.getElementById('btn-next-question').addEventListener('click', () => advanceToNextQuestion());
-      document.getElementById('btn-retry').addEventListener('click', () => {
-        triggerHaptic('medium');
-        startQuiz();
-      });
+      document.getElementById('btn-retry').addEventListener('click', () => startQuiz());
       document.getElementById('btn-home').addEventListener('click', () => showView('setup'));
 
       // クイズ中の発音再生ボタン
@@ -3905,7 +3781,6 @@
 
       function openCreateBookSheet() {
         if (!sheetBackdrop || !sheetPanel) return;
-        triggerHaptic('light');
         sheetBackdrop.classList.remove('hidden');
         sheetBackdrop.setAttribute('aria-hidden', 'false');
         requestAnimationFrame(() => {
@@ -3964,7 +3839,6 @@
         state.activeBookId = newBook.id;
         state.selectedWordbookId = newBook.id;
         saveCustomBooks();
-        triggerHaptic('success');
         if (newBookInput) newBookInput.value = '';
         closeCreateBookSheet();
         renderBooksList();
@@ -4110,13 +3984,11 @@
         fcStartY = 0;
 
         if (fcSwiped && Math.abs(dx) > 55) {
-          triggerHaptic('tick');
           slideFlashcard(dx < 0 ? 'next' : 'prev');
         } else {
           fcStage.style.transition = 'transform 0.22s ease';
           fcStage.style.transform = 'translateX(0px) rotate(0deg)';
           if (!fcSwiped && !e.target.closest('#btn-flashcard-speak')) {
-            triggerHaptic('light');
             state.flashcardFlipped = !state.flashcardFlipped;
             renderFlashcard();
           }
@@ -4185,26 +4057,6 @@
         const { exampleEn } = resolveWordExample(activeHistorySheetWord);
         if (exampleEn) speakEnglish(exampleEn);
       });
-
-      // 設定画面：バイブレーション切替 & 振動テスト
-      const hapticsToggleBtn = document.getElementById('btn-toggle-haptics');
-      if (hapticsToggleBtn) {
-        hapticsToggleBtn.addEventListener('click', () => {
-          saveHapticsSetting(!state.hapticsEnabled);
-          renderSettingsView();
-          if (state.hapticsEnabled) triggerHaptic('medium');
-        });
-      }
-      const hapticsTestBtn = document.getElementById('btn-test-haptics');
-      if (hapticsTestBtn) {
-        hapticsTestBtn.addEventListener('click', () => {
-          if (!state.hapticsEnabled) {
-            saveHapticsSetting(true);
-            renderSettingsView();
-          }
-          triggerHaptic('success');
-        });
-      }
 
       // アプリ強制更新ボタン & 更新通知バナー
       const forceUpdateBtn = document.getElementById('btn-force-app-update');
@@ -4306,7 +4158,6 @@
     async function init() {
       setupAppIconAndManifest();
       requestPersistentStorage();
-      loadHapticsSetting();
       loadCustomBooks();
       loadHistoryWords();
       bindEvents();
