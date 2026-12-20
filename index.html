@@ -833,6 +833,25 @@
         </button>
       </div>
 
+      <!-- データバックアップ書き出しカード（移行用） -->
+      <div class="p-5 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="block text-sm font-extrabold text-slate-900">データバックアップ</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-mint-50 text-mint-600 text-[11px] font-extrabold">移行用</span>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          マイ単語帳と学習履歴を JSON ファイルとして保存できます。新しいアプリの「設定 → 復元」から読み込めます。
+        </p>
+        <button
+          id="btn-export-backup"
+          type="button"
+          class="tap-spring w-full py-3 px-4 rounded-full bg-mint-500 hover:bg-mint-600 text-white font-extrabold text-xs shadow-mint-glow flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>バックアップを書き出す</span>
+        </button>
+      </div>
+
       <!-- GitHub NGSL JSON データソース設定カード -->
       <div class="p-5 rounded-3xl bg-white shadow-[0_2px_12px_rgba(15,23,42,0.03)] space-y-3">
         <div class="flex items-center justify-between gap-2">
